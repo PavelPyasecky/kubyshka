@@ -23,12 +23,14 @@ export const clearInviteLink = (): void => {
   captured = empty;
 };
 
+const publicOrigin = 'https://kubyshka-app.by';
+
 export const inviteUrl = (code: string, recoveryKey: string): string => {
   const hash = new URLSearchParams({ c: code, k: recoveryKey.replace(/\s/g, '') }).toString();
-  return `${location.origin}/#${hash}`;
+  return `${publicOrigin}/#${hash}`;
 };
 
 export const appInviteUrl = (code: string): string => {
   const hash = new URLSearchParams({ c: code, t: 'app' }).toString();
-  return `${location.origin}/#${hash}`;
+  return `${publicOrigin}/#${hash}`;
 };

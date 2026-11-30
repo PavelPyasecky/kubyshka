@@ -4,17 +4,17 @@
   "files": {
     "apple-touch-icon.png": "1c3fe958a9799f6abeb12b0153c65b6e9eba768dff39fd10b325a2ace4fe0ccc",
     "assets/index-Bqr4aTCv.css": "1572c366c5883c330b2a004162706c40109ba8126959276d8ab9cebbe9261145",
-    "assets/index-MdwSPhoo.js": "e8fcc4fc1657ccea8f43ce7b820547ef757de543657a7688b55aa1e7f99356c9",
+    "assets/index-C1xvz11f.js": "aa5b51ad55d54a98387db410d4f6b28347c008f606ad3972ee73fedafc6e4e4e",
     "assets/workbox-window.prod.es5-BBnX5xw4.js": "cadd21be4a88598a4dec91a26a025df0a5790ff6baec54a884e401c3f5c95557",
     "icon-192.png": "29b5267d3ebda6b16c07a3b434bebb34335fbfe0bb9a5e5a1e80783f4b5db7ff",
     "icon-512.png": "1fba1c65a9ebd1b5e1667b2783f077972f90738193910017c699395ea36efbb1",
-    "index.html": "e4e35be58de24b7271ba173624e6c282cb23d2bc34b2d50b103218933920cda8",
+    "index.html": "c278648fa2e3fff65f278cc4e1d5d19f8d0eccff8cb16cb99390b61e057e02a1",
     "landing/home.png": "35b3491c077fcceda35df5c45a3bcb897608671bea4e47828dbf95fb1a750577",
     "landing/invite.png": "1fedef3214f6a274dc0579246cc0fd78bd3391f3d9b08f8ac920c802de7befe4",
     "landing/limits.png": "5fa6cd37c26d958172563a974ab02df34970a74bc27b71b06c97b4072efa9db2",
     "landing/operation.png": "870df93278bbf6ac38b7608237e07370870af7404566ab86a8851f804099cb99",
     "manifest.webmanifest": "d10c1e46b05e5d76e6e752f55ddd3a681bf2e1d22011b7e5d6148b7dc8c01ad4",
-    "sw.js": "4844f7e5041c6ac6faa1fb4282029cefabfaee07df340d2dac9b8dd00690c49e",
+    "sw.js": "2d420e93ee74ef97545e4b964bbd7327054f1ce049cc199e882f25f31c42cbdf",
     "workbox-9c191d2f.js": "04b086f1b2f4215ee4b659a7bc9c76162894abdb43fa876247bc7c0bd6fd1c37"
   }
 }
