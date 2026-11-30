@@ -1026,6 +1026,52 @@ a.primary {
   box-sizing: border-box;
 }
 
+.landing {
+  background: var(--bg);
+  color: var(--label);
+}
+
+.landing.light {
+  --accent: #15724c;
+  --accent-soft: #15724c1a;
+  --expense: #b23a2e;
+  --income: #15724c;
+  --warn: #b07400;
+  --bg: #f2f2f7;
+  --surface: #ffffff;
+  --label: #000000;
+  --label-2: #3c3c4399;
+  --label-3: #3c3c434d;
+  --separator: #3c3c431f;
+  --fill: #78788014;
+}
+
+.landing.dark {
+  --accent: #35b07a;
+  --accent-soft: #35b07a26;
+  --expense: #ff7a6b;
+  --income: #35b07a;
+  --warn: #ffb224;
+  --bg: #000000;
+  --surface: #1c1c1e;
+  --label: #ffffff;
+  --label-2: #ebebf599;
+  --label-3: #ebebf54d;
+  --separator: #54545899;
+  --fill: #7878805c;
+}
+
+.theme-toggle {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--separator);
+  background: var(--surface);
+  color: var(--label);
+  font: inherit;
+  font-size: 15px;
+}
+
 .landing h2 {
   font-size: 22px;
   font-weight: 600;
@@ -1043,6 +1089,10 @@ a.primary {
   margin-top: 8px;
 }
 
+.landing-hero-phone {
+  display: none;
+}
+
 .landing-shots {
   display: flex;
   gap: 12px;
@@ -1058,7 +1108,8 @@ a.primary {
   scroll-snap-align: start;
 }
 
-.landing-shots img {
+.landing-shots img,
+.landing-hero-phone img {
   width: 100%;
   height: auto;
   border-radius: 18px;
@@ -1069,6 +1120,54 @@ a.primary {
   margin-top: 8px;
   font-size: 13px;
   color: var(--label-2);
+}
+
+@media (min-width: 900px) {
+  .landing-frame {
+    max-width: 1040px;
+    margin: 0 auto;
+  }
+
+  .landing-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 48px;
+    align-items: center;
+    margin-top: 8px;
+  }
+
+  .landing-hero-phone {
+    display: block;
+    margin: 0;
+  }
+
+  .landing-shots {
+    margin: 36px 0 0;
+    padding: 0;
+    overflow: visible;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  .landing-shots .is-home {
+    display: none;
+  }
+
+  .landing-shots figure {
+    width: auto;
+  }
+
+  .landing-split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    margin-top: 12px;
+  }
+
+  .landing-split h2 {
+    margin-top: 28px;
+  }
 }
 
 .quiet-button {
