@@ -98,7 +98,7 @@ Job выката использует окружение GitHub `production`.
 | `DEPLOY_HOST` | variable | нет | `62.182.102.96` |
 | `DEPLOY_USER` | variable | нет | `root` |
 | `DEPLOY_PATH` | variable | нет | `/opt/kubyshka` |
-| `SITE_URL` | variable | нет | `https://kubyshka-app.by` |
+| `SITE_URL` | в workflow | да | `https://kubyshka-app.by`, переменная репозитория не подменяет адрес |
 | `DEPLOY_KNOWN_HOSTS` | variable | нет | ключ хоста уже записан в `scripts/deploy.sh` |
 
 Секрет читается только job-ом с окружением `production`. Его можно положить в секреты этого окружения или в секреты репозитория. Если переменные не заданы, берутся значения из таблицы. Строка ключа хоста, которая используется без переменной:

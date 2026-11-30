@@ -46,6 +46,18 @@ env_digest() {
   sha256sum .env | awk '{print $1}'
 }
 
+ensure_domain() {
+  local tmp
+  if [ ! -f .env ] || ! grep -q '^DOMAIN=' .env || grep -q '^DOMAIN=kubyshka-app.by$' .env; then
+    return 0
+  fi
+  tmp=$(mktemp)
+  awk '/^DOMAIN=/ { print "DOMAIN=kubyshka-app.by"; next } { print }' .env > "$tmp"
+  cat "$tmp" > .env
+  rm -f "$tmp"
+  chmod 600 .env
+}
+
 assert_env() {
   if [ ! -s "$snap/env.sha256" ]; then
     return 0
@@ -88,6 +100,7 @@ prepare() {
   install -d -m 700 "$snap" "$snap/backups"
   chmod 700 "$snap" "$snap/backups"
   if [ -f .env ]; then
+    ensure_domain
     env_digest > "$snap/env.sha256"
     chmod 600 "$snap/env.sha256"
   fi

@@ -160,7 +160,7 @@ jobs:
           DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
           DEPLOY_USER: ${{ vars.DEPLOY_USER }}
           DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}
-          SITE_URL: ${{ vars.SITE_URL }}
+          SITE_URL: https://kubyshka-app.by
           DEPLOY_KNOWN_HOSTS: ${{ vars.DEPLOY_KNOWN_HOSTS }}
           DEPLOY_SHA: ${{ github.sha }}
         run: |
