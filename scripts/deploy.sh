@@ -166,4 +166,13 @@ if ! verify_site; then
   exit 1
 fi
 
-echo "Выкат ${DEPLOY_SHA} готов: ${SITE_URL}"
+if [ -n "${LEGACY_SITE_URL:-}" ]; then
+  SITE_URL="$LEGACY_SITE_URL"
+  if ! verify_site; then
+    rollback || true
+    exit 1
+  fi
+  echo "Выкат ${DEPLOY_SHA} готов: https://kubyshka-app.by и ${LEGACY_SITE_URL}"
+else
+  echo "Выкат ${DEPLOY_SHA} готов: ${SITE_URL}"
+fi

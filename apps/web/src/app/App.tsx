@@ -23,6 +23,7 @@ import { NeedsKeyScreen } from '../features/auth/NeedsKeyScreen.tsx';
 import { RecoveryScreen } from '../features/family/RecoveryScreen.tsx';
 import { LockScreen } from '../features/lock/LockScreen.tsx';
 import { UpdateBanner } from '../features/update/UpdateBanner.tsx';
+import { BootScreen } from '../features/boot/BootScreen.tsx';
 import { LandingScreen } from '../features/landing/LandingScreen.tsx';
 import { AboutScreen } from '../features/about/AboutScreen.tsx';
 
@@ -54,7 +55,13 @@ export const App = () => {
 
   const removed = (text: string, undo: () => void) => setNotice({ text, undo });
 
-  if (session.status === 'loading' || lock === 'unknown' || recovery === 'unknown') return <div className="empty">Загружаем…</div>;
+  if (session.status === 'loading' || lock === 'unknown' || recovery === 'unknown') {
+    return (
+      <div className="screen">
+        <BootScreen />
+      </div>
+    );
+  }
 
   if (session.status === 'anonymous') {
     const showLanding = !session.needsBootstrap && !entered;

@@ -3,18 +3,18 @@
   "algo": "sha256",
   "files": {
     "apple-touch-icon.png": "1c3fe958a9799f6abeb12b0153c65b6e9eba768dff39fd10b325a2ace4fe0ccc",
-    "assets/index-CzYr5nrr.js": "8e6bb7e687239dd225c362b3d05a7be99b6a9ce39077c297e8a3c35266b3f8df",
-    "assets/index-DfQE6skA.css": "961f29de2d11fe38afd20d81a685fa2e6e23db1ff0755eefe531c2d303f9db5b",
+    "assets/index-BbWI6dCm.js": "367d2531b2e733b3d0eaae62a5ef7b50121aa9ecc588f0549d0496fd3240d554",
+    "assets/index-CQvtA7QV.css": "d82aade939943364ce538976b4fdc3ce6d85ab2db1a18412d745ed1b4fbf8f19",
     "assets/workbox-window.prod.es5-BBnX5xw4.js": "cadd21be4a88598a4dec91a26a025df0a5790ff6baec54a884e401c3f5c95557",
     "icon-192.png": "29b5267d3ebda6b16c07a3b434bebb34335fbfe0bb9a5e5a1e80783f4b5db7ff",
     "icon-512.png": "1fba1c65a9ebd1b5e1667b2783f077972f90738193910017c699395ea36efbb1",
-    "index.html": "3c621d51bc1abcdeb08c7d96f1624ffceb0f3200a6384bc936853434b6e8d3f8",
+    "index.html": "3083f99dc27a0a250fd7c381e891847a1c53885a59e7ccb980c2614ae43bfa04",
     "landing/home.png": "35b3491c077fcceda35df5c45a3bcb897608671bea4e47828dbf95fb1a750577",
     "landing/invite.png": "1fedef3214f6a274dc0579246cc0fd78bd3391f3d9b08f8ac920c802de7befe4",
     "landing/limits.png": "5fa6cd37c26d958172563a974ab02df34970a74bc27b71b06c97b4072efa9db2",
     "landing/operation.png": "870df93278bbf6ac38b7608237e07370870af7404566ab86a8851f804099cb99",
     "manifest.webmanifest": "d10c1e46b05e5d76e6e752f55ddd3a681bf2e1d22011b7e5d6148b7dc8c01ad4",
-    "sw.js": "a7c08d75989a932ed91cd1eb401beea3a58bd73b208d1155ab748b9c0858f460",
+    "sw.js": "b4c1312f633509bae4430caa3be1c3cbb5d3848b6e924d7b3040848847db40b3",
     "workbox-9c191d2f.js": "04b086f1b2f4215ee4b659a7bc9c76162894abdb43fa876247bc7c0bd6fd1c37"
   }
 }

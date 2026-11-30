@@ -37,6 +37,8 @@ cp .env.example .env
 
 ```
 DOMAIN=kubyshka-app.by
+
+Caddy отдаёт одно и то же приложение с `kubyshka-app.by` и со старого `kubyshka.prosandbox.ru`, без переадресации: иконка на телефоне открывает тот адрес, с которого её поставили.
 POSTGRES_PASSWORD=<openssl rand -base64 24>
 SETUP_CODE=<необязательно>
 ```

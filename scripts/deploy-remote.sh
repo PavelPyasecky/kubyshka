@@ -162,6 +162,7 @@ release() {
   assert_dist_inode
   rm -f "$snap/env.sha256"
   docker compose up -d --build --wait --wait-timeout 300
+  docker compose up -d --force-recreate --no-deps --wait --wait-timeout 120 web
 }
 
 restore_image() {

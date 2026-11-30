@@ -1,4 +1,4 @@
-{$DOMAIN} {
+kubyshka-app.by, kubyshka.prosandbox.ru {
 	encode zstd gzip
 
 	header {
