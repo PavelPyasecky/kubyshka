@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { inviteUrl } from '../../crypto/link.ts';
+import { appInviteUrl, inviteUrl, type InvitePurpose } from '../../crypto/link.ts';
 import { readVault } from '../../db/vault.ts';
 import { createInvite } from '../../state/session.ts';
 import { closeOverlay } from '../../app/navigation.ts';
@@ -16,7 +16,7 @@ const remainingLabel = (ms: number): string => {
 
 const spaced = (code: string): string => (code.length === 6 ? `${code.slice(0, 3)} ${code.slice(3)}` : code);
 
-export const InviteScreen = () => {
+export const InviteScreen = ({ purpose }: { purpose: InvitePurpose }) => {
   const [invite, setInvite] = useState<{ code: string; expiresAt: number }>();
   const [recoveryKey, setRecoveryKey] = useState('');
   const [error, setError] = useState('');
@@ -25,15 +25,15 @@ export const InviteScreen = () => {
 
   useEffect(() => {
     let cancelled = false;
-    void Promise.all([createInvite(), readVault()])
+    void Promise.all([createInvite(purpose), purpose === 'family' ? readVault() : Promise.resolve(null)])
       .then(([result, vault]) => {
         if (cancelled) return;
-        if (!vault) {
+        if (purpose === 'family' && !vault) {
           setError('На этом телефоне нет ключа семьи. Откройте его в разделе «Ещё» после ввода ключа восстановления.');
           return;
         }
         setInvite(result);
-        setRecoveryKey(vault.recoveryKey);
+        if (vault) setRecoveryKey(vault.recoveryKey);
       })
       .catch(() => {
         if (!cancelled) setError('Не удалось выпустить код. Проверьте сеть и откройте экран ещё раз.');
@@ -41,18 +41,21 @@ export const InviteScreen = () => {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [purpose]);
 
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 30_000);
     return () => clearInterval(timer);
   }, []);
 
-  const url = invite && recoveryKey ? inviteUrl(invite.code, recoveryKey) : '';
+  const url = !invite ? '' : purpose === 'app' ? appInviteUrl(invite.code) : recoveryKey ? inviteUrl(invite.code, recoveryKey) : '';
 
   const share = async () => {
     if (!url || !invite) return;
-    const text = `Ссылка для регистрации в Кубышке. Откройте её на своём телефоне.\n${url}`;
+    const text =
+      purpose === 'app'
+        ? `Ссылка на свою Кубышку. Счета отправителя по ней не видны.\n${url}`
+        : `Ссылка в общую Кубышку. По ней видны общие счета.\n${url}`;
     if (navigator.share) {
       try {
         await navigator.share({ title: 'Кубышка', text });
@@ -76,7 +79,7 @@ export const InviteScreen = () => {
           ‹ Ещё
         </button>
         <div className="title-row">
-          <h1>Регистрация</h1>
+          <h1>{purpose === 'app' ? 'Другу' : 'В семью'}</h1>
         </div>
 
         <div className="card" style={{ textAlign: 'center', padding: '20px 14px' }}>
@@ -91,8 +94,9 @@ export const InviteScreen = () => {
         ) : null}
 
         <p className="lead">
-          Код из шести цифр только открывает вход. Ключ семьи лежит в ссылке после решётки и на картинке, на сервер он не уходит. На
-          втором телефоне откройте ссылку или наведите камеру на картинку.
+          {purpose === 'app'
+            ? 'У человека будет своя кубышка. Ваши суммы он не увидит. Код сгорает после первого открытия.'
+            : 'Человек увидит ваши счета и операции. Ключ семьи лежит в ссылке после решётки и на сервер не уходит.'}
         </p>
 
         {url ? <input className="link-field" readOnly aria-label="Ссылка для второго телефона" value={url} /> : null}
@@ -105,7 +109,11 @@ export const InviteScreen = () => {
           </button>
         </div>
         {hint ? <p className="note">{hint}</p> : null}
-        <p className="lead">Отправьте ссылку только человеку из семьи. После использования код сгорает, ключ семьи остаётся тем же.</p>
+        <p className="lead">
+          {purpose === 'app'
+            ? 'Отправьте ссылку тому, кто хочет вести свой бюджет.'
+            : 'Отправьте ссылку только человеку из семьи. После использования код сгорает, ключ семьи остаётся тем же.'}
+        </p>
       </div>
     </div>
   );

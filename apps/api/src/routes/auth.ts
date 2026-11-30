@@ -104,11 +104,13 @@ export const authRoutes = async (app: FastifyInstance): Promise<void> => {
 
   app.post('/invite', { preHandler: requireSession }, async (request) => {
     const { familyId, memberId } = request.session!;
+    const body = z.object({ purpose: z.enum(['family', 'app']).default('family') }).parse(request.body ?? {});
     const code = newInviteCode();
 
     await db.insert(invites).values({
       id: newId(),
       familyId,
+      purpose: body.purpose,
       codeHash: hashToken(code),
       expiresAt: new Date(Date.now() + INVITE_TTL_MS),
       createdBy: memberId,
@@ -126,13 +128,37 @@ export const authRoutes = async (app: FastifyInstance): Promise<void> => {
       .where(and(eq(invites.codeHash, hashToken(body.code)), isNull(invites.usedAt), gt(invites.expiresAt, new Date())))
       .limit(1);
 
-    if (!invite) return reply.code(404).send({ error: 'invite_invalid' });
+    if (!invite || invite.purpose === 'app') return reply.code(404).send({ error: 'invite_invalid' });
 
     const memberId = await createMember(invite.familyId, body.name, body.pin);
     await db.update(invites).set({ usedAt: new Date() }).where(eq(invites.id, invite.id));
     await issueDevice(reply, memberId, body.device);
 
     return { memberId, familyId: invite.familyId };
+  });
+
+  app.post('/start', async (request, reply) => {
+    const body = z
+      .object({ ...credentials, code: z.string().regex(/^\d{6}$/), wrappedKey: wrappedKeySchema })
+      .parse(request.body);
+
+    const [invite] = await db
+      .select()
+      .from(invites)
+      .where(and(eq(invites.codeHash, hashToken(body.code)), eq(invites.purpose, 'app'), isNull(invites.usedAt), gt(invites.expiresAt, new Date())))
+      .limit(1);
+
+    if (!invite) return reply.code(404).send({ error: 'invite_invalid' });
+
+    const familyId = newId();
+    await db.insert(families).values({ id: familyId, familyId, updatedAt: 0 });
+    await db.insert(familyKeys).values({ familyId, wrappedKey: body.wrappedKey });
+    const memberId = await createMember(familyId, body.name, body.pin);
+    await db.update(families).set({ updatedBy: memberId }).where(eq(families.id, familyId));
+    await db.update(invites).set({ usedAt: new Date() }).where(eq(invites.id, invite.id));
+    await issueDevice(reply, memberId, body.device);
+
+    return { memberId, familyId };
   });
 
   app.post('/restore', async (request, reply) => {

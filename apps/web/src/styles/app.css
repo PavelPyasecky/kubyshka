@@ -14,7 +14,7 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
-  padding: calc(var(--safe-top) + 8px) 16px 16px;
+  padding: calc(var(--safe-top) + 12px) 20px 28px;
 }
 
 .title-row {
@@ -58,8 +58,8 @@
 .card {
   background: var(--surface);
   border-radius: var(--radius-card);
-  padding: 14px;
-  margin-bottom: 10px;
+  padding: 16px;
+  margin-bottom: 20px;
 }
 
 .caption {
@@ -177,7 +177,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 9px 14px;
+  padding: 14px 16px;
   width: 100%;
   background: none;
   border: none;
@@ -231,7 +231,7 @@
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  padding: 10px 4px 6px;
+  padding: 28px 4px 12px;
 }
 
 .section-head h2 {
@@ -1168,6 +1168,27 @@ a.primary {
   .landing-split h2 {
     margin-top: 28px;
   }
+}
+
+.about h2 {
+  margin-top: 28px;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.about ul,
+.about .lead,
+.about .note {
+  margin-top: 12px;
+}
+
+.about li + li {
+  margin-top: 10px;
+}
+
+.about .form {
+  margin-top: 28px;
 }
 
 .quiet-button {

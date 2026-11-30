@@ -37,6 +37,7 @@ export const invites = pgTable('invites', {
   id: uuid('id').primaryKey(),
   familyId: uuid('family_id').notNull(),
   codeHash: text('code_hash').notNull(),
+  purpose: text('purpose').notNull().default('family'),
   expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
   usedAt: timestamp('used_at', { withTimezone: true }),
   createdBy: uuid('created_by').notNull(),

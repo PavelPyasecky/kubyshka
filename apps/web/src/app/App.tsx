@@ -74,7 +74,9 @@ export const App = () => {
           <AuthScreen
             needsBootstrap={session.needsBootstrap}
             needsSetupCode={session.needsSetupCode}
-            initialMode={session.needsBootstrap ? 'bootstrap' : inviteLink().code ? 'join' : 'restore'}
+            initialMode={
+              session.needsBootstrap ? 'bootstrap' : inviteLink().purpose === 'app' ? 'start' : inviteLink().code ? 'join' : 'restore'
+            }
             onBack={session.needsBootstrap ? undefined : () => setEntered(false)}
           />
         )}
@@ -129,7 +131,7 @@ export const App = () => {
       {overlay?.kind === 'limits' && <LimitsScreen />}
       {overlay?.kind === 'accounts' && <AccountsScreen />}
       {overlay?.kind === 'categories' && <CategoriesScreen />}
-      {overlay?.kind === 'invite' && <InviteScreen />}
+      {overlay?.kind === 'invite' && <InviteScreen purpose={overlay.purpose} />}
       {overlay?.kind === 'recovery' && <RecoveryScreen mode="reveal" />}
       {overlay?.kind === 'about' && <AboutScreen />}
       {overlay?.kind === 'transaction' && <TransactionSheet id={overlay.id} onRemoved={removed} />}

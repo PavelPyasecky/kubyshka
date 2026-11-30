@@ -138,12 +138,22 @@ export const MoreScreen = () => {
             </div>
           </div>
         ))}
-        <button type="button" className="op" onClick={openInvite}>
+        <button type="button" className="op" onClick={() => openInvite('family')}>
           <div className="ic" style={{ background: 'var(--fill)', color: 'var(--accent)' }}>
             +
           </div>
           <div className="txt">
-            <b style={{ color: 'var(--accent)' }}>Ссылка для регистрации</b>
+            <b style={{ color: 'var(--accent)' }}>В семью</b>
+            <span>увидит ваши счета и операции</span>
+          </div>
+        </button>
+        <button type="button" className="op" onClick={() => openInvite('app')}>
+          <div className="ic" style={{ background: 'var(--fill)', color: 'var(--accent)' }}>
+            +
+          </div>
+          <div className="txt">
+            <b style={{ color: 'var(--accent)' }}>Другу</b>
+            <span>своя кубышка, ваши суммы не видны</span>
           </div>
         </button>
       </div>

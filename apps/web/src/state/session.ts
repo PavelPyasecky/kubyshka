@@ -1,5 +1,5 @@
 import { ApiError, api } from '../api/client.ts';
-import { clearInviteLink } from '../crypto/link.ts';
+import { clearInviteLink, type InvitePurpose } from '../crypto/link.ts';
 import { seedLocalFamily } from '../db/seed.ts';
 import { clearVault, readVault, saveVault } from '../db/vault.ts';
 import { requeueAll, startSync } from '../sync/engine.ts';
@@ -160,6 +160,21 @@ export const unlockWithRecoveryKey = async (recoveryKey: string): Promise<void> 
   await refreshSession();
 };
 
-export const createInvite = (): Promise<{ code: string; expiresAt: number }> => api('/auth/invite', {});
+export const createInvite = (purpose: InvitePurpose): Promise<{ code: string; expiresAt: number }> =>
+  api('/auth/invite', { purpose });
+
+export const startOwnFamily = async (input: Credentials & { code: string }): Promise<void> => {
+  const created = await createFamilyVault();
+  await api('/auth/start', { ...input, wrappedKey: created.wrappedKey });
+  await saveVault({ key: created.key, recoveryKey: created.recoveryKey, wrappedKey: created.wrappedKey });
+  clearInviteLink();
+  const me = await api<Me>('/auth/me');
+  session.memberId = me.memberId;
+  session.familyId = me.familyId;
+  await seedLocalFamily();
+  await markRecoveryPending();
+  await evaluateOnboarding();
+  await adopt(me);
+};
 
 export const deviceLabel = (): string => (/iPhone|iPad/.test(navigator.userAgent) ? 'iPhone' : 'Браузер');

@@ -4,12 +4,12 @@ import { appVersion } from '../../version.ts';
 const points = [
   'Общий бюджет семьи и быстрый ввод расхода.',
   'Лимиты по категориям и прогноз накоплений.',
-  'Ссылка для регистрации другого человека.',
+  'Отдельные ссылки: в общую семью и другу на свою кубышку.',
 ];
 
 export const AboutScreen = () => (
   <div className="screen overlay">
-    <div className="scroll">
+    <div className="scroll about">
       <button type="button" className="nav-back" onClick={closeOverlay}>
         ‹ Ещё
       </button>

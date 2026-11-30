@@ -1,4 +1,5 @@
 import type { Transaction } from '@kubyshka/shared';
+import type { InvitePurpose } from '../crypto/link.ts';
 import { createStore } from '../state/store.ts';
 
 export type Tab = 'home' | 'transactions' | 'analytics' | 'more';
@@ -22,7 +23,7 @@ export type Overlay =
   | { kind: 'transaction'; id: string }
   | { kind: 'accounts' }
   | { kind: 'categories' }
-  | { kind: 'invite' }
+  | { kind: 'invite'; purpose: InvitePurpose }
   | { kind: 'recovery' }
   | { kind: 'about' }
   | null;
@@ -38,7 +39,7 @@ export const openLimits = (): void => overlayStore.set({ kind: 'limits' });
 export const openTransaction = (id: string): void => overlayStore.set({ kind: 'transaction', id });
 export const openAccounts = (): void => overlayStore.set({ kind: 'accounts' });
 export const openCategories = (): void => overlayStore.set({ kind: 'categories' });
-export const openInvite = (): void => overlayStore.set({ kind: 'invite' });
+export const openInvite = (purpose: InvitePurpose): void => overlayStore.set({ kind: 'invite', purpose });
 export const openRecovery = (): void => overlayStore.set({ kind: 'recovery' });
 export const openAbout = (): void => overlayStore.set({ kind: 'about' });
 export const closeOverlay = (): void => overlayStore.set(null);

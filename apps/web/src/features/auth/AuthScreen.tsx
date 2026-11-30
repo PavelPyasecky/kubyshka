@@ -1,21 +1,23 @@
 import { useState } from 'react';
 import { RecoveryKeyError } from '@kubyshka/shared';
 import { inviteLink } from '../../crypto/link.ts';
-import { FamilyKeyRejected, bootstrapFamily, deviceLabel, joinFamily, restoreAccess } from '../../state/session.ts';
+import { FamilyKeyRejected, bootstrapFamily, deviceLabel, joinFamily, restoreAccess, startOwnFamily } from '../../state/session.ts';
 import { rememberPin } from '../../state/lock.ts';
 
-type Mode = 'bootstrap' | 'join' | 'restore';
+type Mode = 'bootstrap' | 'join' | 'restore' | 'start';
 
 const TITLES: Record<Mode, string> = {
   bootstrap: 'Создайте кубышку',
   join: 'Присоединиться к семье',
   restore: 'Вернуть доступ',
+  start: 'Своя кубышка',
 };
 
 const HINTS: Record<Mode, string> = {
   bootstrap: 'Дальше приложение один раз покажет ключ восстановления. Без него и без телефона с Кубышкой записи не прочитать.',
   join: 'Откройте ссылку с первого телефона или введите шесть цифр и ключ восстановления. Одних цифр недостаточно.',
   restore: 'Нужны прежние имя и PIN и ключ восстановления. Если не осталось устройств и ключ потерян, записи не восстановить.',
+  start: 'Это ваша отдельная кубышка. Счета человека, который прислал ссылку, вам не видны.',
 };
 
 export const AuthScreen = ({
@@ -40,11 +42,12 @@ export const AuthScreen = ({
   const [busy, setBusy] = useState(false);
   const linked = mode === 'join' && link.recoveryKey.length > 0 && recoveryKey === link.recoveryKey;
 
+  const asksForKey = mode === 'join' || mode === 'restore';
   const ready =
     name.trim().length > 0 &&
     /^\d{4}$/.test(pin) &&
-    (mode === 'bootstrap' || recoveryKey.trim().length > 0) &&
-    (mode !== 'join' || /^\d{6}$/.test(code));
+    (!asksForKey || recoveryKey.trim().length > 0) &&
+    ((mode !== 'join' && mode !== 'start') || /^\d{6}$/.test(code));
 
   const submit = async () => {
     setBusy(true);
@@ -53,6 +56,7 @@ export const AuthScreen = ({
 
     try {
       if (mode === 'bootstrap') await bootstrapFamily({ ...credentials, setupCode });
+      else if (mode === 'start') await startOwnFamily({ ...credentials, code });
       else if (mode === 'join') await joinFamily({ ...credentials, code, recoveryKey });
       else await restoreAccess({ ...credentials, recoveryKey });
       await rememberPin(pin);
@@ -65,7 +69,7 @@ export const AuthScreen = ({
             ? 'Ключ не подошёл к семье, а код приглашения уже использован. Попросите новую ссылку и тот же ключ.'
             : 'Ключ не подошёл к этой семье. Нужен ключ, который показали при создании.',
         );
-      } else if (mode === 'join') {
+      } else if (mode === 'join' || mode === 'start') {
         setError('Код не подошёл или истёк. Попросите новую ссылку.');
       } else if (mode === 'restore') {
         setError('Не удалось войти. Проверьте имя, PIN и ключ восстановления.');
@@ -106,7 +110,7 @@ export const AuthScreen = ({
             onChange={(event) => setCode(event.target.value.replace(/\D/g, '').slice(0, 6))}
           />
         )}
-        {mode !== 'bootstrap' &&
+        {mode !== 'bootstrap' && mode !== 'start' &&
           (linked ? (
             <p className="note">Ключ уже в ссылке и на сервер не отправляется.</p>
           ) : (
@@ -125,10 +129,10 @@ export const AuthScreen = ({
         {error && <p className="error">{error}</p>}
 
         <button type="button" className="primary" disabled={!ready || busy} onClick={() => void submit()}>
-          {mode === 'bootstrap' ? 'Создать' : 'Войти'}
+          {mode === 'bootstrap' || mode === 'start' ? 'Создать' : 'Войти'}
         </button>
 
-        {!needsBootstrap && (
+        {!needsBootstrap && mode !== 'start' && (
           <button
             type="button"
             className="link"
