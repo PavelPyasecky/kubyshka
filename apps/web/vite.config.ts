@@ -27,7 +27,7 @@ export default defineConfig({
     VitePWA({
       registerType: 'prompt',
       injectRegister: null,
-      includeAssets: ['apple-touch-icon.png'],
+      includeAssets: ['apple-touch-icon.png', 'favicon-32.png', 'favicon-16.png'],
       manifest: {
         name: 'Кубышка',
         short_name: 'Кубышка',
