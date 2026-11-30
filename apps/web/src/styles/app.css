@@ -1018,3 +1018,65 @@ button.field {
 .primary:disabled {
   opacity: 0.4;
 }
+
+a.primary {
+  display: block;
+  text-align: center;
+  text-decoration: none;
+  box-sizing: border-box;
+}
+
+.landing h2 {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  margin-top: 22px;
+}
+
+.landing ul {
+  margin: 10px 0 0;
+  padding-left: 18px;
+  color: var(--label-2);
+}
+
+.landing li + li {
+  margin-top: 8px;
+}
+
+.landing-shots {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  margin: 18px -16px 0;
+  padding: 0 16px 4px;
+  scroll-snap-type: x mandatory;
+}
+
+.landing-shots figure {
+  flex: none;
+  width: 220px;
+  scroll-snap-align: start;
+}
+
+.landing-shots img {
+  width: 100%;
+  height: auto;
+  border-radius: 18px;
+  background: #e8e8ed;
+}
+
+.landing-shots figcaption {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--label-2);
+}
+
+.quiet-button {
+  width: 100%;
+  min-height: 44px;
+  border: none;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-size: 17px;
+}

@@ -24,6 +24,7 @@ export type Overlay =
   | { kind: 'categories' }
   | { kind: 'invite' }
   | { kind: 'recovery' }
+  | { kind: 'about' }
   | null;
 
 export const tabStore = createStore<Tab>('home');
@@ -39,4 +40,5 @@ export const openAccounts = (): void => overlayStore.set({ kind: 'accounts' });
 export const openCategories = (): void => overlayStore.set({ kind: 'categories' });
 export const openInvite = (): void => overlayStore.set({ kind: 'invite' });
 export const openRecovery = (): void => overlayStore.set({ kind: 'recovery' });
+export const openAbout = (): void => overlayStore.set({ kind: 'about' });
 export const closeOverlay = (): void => overlayStore.set(null);

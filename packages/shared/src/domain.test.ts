@@ -5,6 +5,7 @@ import { savingsSnapshot } from './savings.ts';
 import { currencyMark, formatMoney, formatSigned, minorToRaw, parseAmount, sharePercent, toMinor } from './money.ts';
 import {
   accountBalances,
+  availableBalance,
   fullestSpendingAccount,
   savingsMovement,
   topExpenses,
@@ -180,6 +181,11 @@ test('перевод уменьшает счёт списания и увели�
   assert.equal(balances.get('card'), toMinor(7_000));
   assert.equal(balances.get('pot'), toMinor(4_000));
   assert.equal(totalBalance(accounts, [transfer(3_000, 'card', 'pot')]), toMinor(11_000));
+});
+
+test('доступный остаток не включает накопительные счета', () => {
+  const accounts = [account('card', 'debit', 10_000), account('pot', 'savings', 40_000)];
+  assert.equal(availableBalance(accounts, []), toMinor(10_000));
 });
 
 test('расход и доход двигают только свой счёт', () => {

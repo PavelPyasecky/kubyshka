@@ -27,6 +27,13 @@ export const accountBalances = (accounts: Account[], transactions: Transaction[]
 export const totalBalance = (accounts: Account[], transactions: Transaction[]): Money =>
   [...accountBalances(accounts, transactions).values()].reduce((sum, value) => sum + value, 0);
 
+export const availableBalance = (accounts: Account[], transactions: Transaction[]): Money => {
+  const balances = accountBalances(accounts, transactions);
+  return alive(accounts)
+    .filter((account) => account.kind !== 'savings')
+    .reduce((sum, account) => sum + (balances.get(account.id) ?? 0), 0);
+};
+
 export const savingsBalance = (accounts: Account[], transactions: Transaction[]): Money => {
   const balances = accountBalances(accounts, transactions);
   return alive(accounts)

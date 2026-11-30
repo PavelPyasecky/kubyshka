@@ -18,9 +18,19 @@ const HINTS: Record<Mode, string> = {
   restore: 'Нужны прежние имя и PIN и ключ восстановления. Если не осталось устройств и ключ потерян, записи не восстановить.',
 };
 
-export const AuthScreen = ({ needsBootstrap, needsSetupCode }: { needsBootstrap: boolean; needsSetupCode: boolean }) => {
+export const AuthScreen = ({
+  needsBootstrap,
+  needsSetupCode,
+  initialMode,
+  onBack,
+}: {
+  needsBootstrap: boolean;
+  needsSetupCode: boolean;
+  initialMode?: Mode;
+  onBack?: () => void;
+}) => {
   const link = inviteLink();
-  const [mode, setMode] = useState<Mode>(needsBootstrap ? 'bootstrap' : 'join');
+  const [mode, setMode] = useState<Mode>(initialMode ?? (needsBootstrap ? 'bootstrap' : 'join'));
   const [name, setName] = useState('');
   const [pin, setPin] = useState('');
   const [code, setCode] = useState(link.code);
@@ -68,6 +78,11 @@ export const AuthScreen = ({ needsBootstrap, needsSetupCode }: { needsBootstrap:
 
   return (
     <div className="scroll">
+      {onBack ? (
+        <button type="button" className="nav-back" onClick={onBack}>
+          ‹ Назад
+        </button>
+      ) : null}
       <div className="title-row">
         <h1>{TITLES[mode]}</h1>
       </div>

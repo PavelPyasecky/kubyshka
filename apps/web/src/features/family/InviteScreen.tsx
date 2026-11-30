@@ -52,7 +52,7 @@ export const InviteScreen = () => {
 
   const share = async () => {
     if (!url || !invite) return;
-    const text = `Ссылка для входа в Кубышку. Шести цифр без неё недостаточно, ключ находится в ссылке и на сервер не уходит.\n${url}`;
+    const text = `Ссылка для регистрации в Кубышке. Откройте её на своём телефоне.\n${url}`;
     if (navigator.share) {
       try {
         await navigator.share({ title: 'Кубышка', text });
@@ -76,7 +76,7 @@ export const InviteScreen = () => {
           ‹ Ещё
         </button>
         <div className="title-row">
-          <h1>Приглашение</h1>
+          <h1>Регистрация</h1>
         </div>
 
         <div className="card" style={{ textAlign: 'center', padding: '20px 14px' }}>

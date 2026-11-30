@@ -18,6 +18,9 @@ const cspMeta = (): Plugin => ({
 });
 
 export default defineConfig({
+  define: {
+    __APP_VERSION__: JSON.stringify(process.env.npm_package_version ?? '0.0.0'),
+  },
   plugins: [
     react(),
     cspMeta(),
@@ -42,7 +45,7 @@ export default defineConfig({
       },
       workbox: {
         navigateFallbackDenylist: [/^\/api\//, /integrity\.json$/],
-        globIgnores: ['**/integrity.json'],
+        globIgnores: ['**/integrity.json', '**/landing/**'],
         clientsClaim: true,
         skipWaiting: false,
       },

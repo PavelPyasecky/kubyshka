@@ -6,7 +6,7 @@ import { persist } from '../../db/repo.ts';
 import { api } from '../../api/client.ts';
 import { resetLocalData, sync, syncStore } from '../../sync/engine.ts';
 import { syncLine } from '../../sync/caption.ts';
-import { openAccounts, openCategories, openInvite, openLimits, openRecovery } from '../../app/navigation.ts';
+import { openAbout, openAccounts, openCategories, openInvite, openLimits, openRecovery } from '../../app/navigation.ts';
 import { sessionStore } from '../../state/session.ts';
 import { plural } from '../../ui/plural.ts';
 import { clearBiometric, enrollBiometric, hasBiometric, platformAuthenticatorAvailable } from '../../state/webauthn.ts';
@@ -143,7 +143,7 @@ export const MoreScreen = () => {
             +
           </div>
           <div className="txt">
-            <b style={{ color: 'var(--accent)' }}>Пригласить</b>
+            <b style={{ color: 'var(--accent)' }}>Ссылка для регистрации</b>
           </div>
         </button>
       </div>
@@ -168,6 +168,10 @@ export const MoreScreen = () => {
         </button>
         <button type="button" className="field" onClick={openRecovery}>
           <span>Ключ восстановления</span>
+          <span className="value">›</span>
+        </button>
+        <button type="button" className="field" onClick={openAbout}>
+          <span>О приложении</span>
           <span className="value">›</span>
         </button>
       </div>

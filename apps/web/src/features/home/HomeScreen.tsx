@@ -3,8 +3,8 @@ import {
   daysInMonth,
   monthKeyOf,
   monthName,
+  availableBalance,
   savingsSnapshot,
-  totalBalance,
 } from '@kubyshka/shared';
 import { byId, useAccounts, useBudgets, useCategories, useFamily, useTransactions } from '../../data/hooks.ts';
 import { openSavings, openTransaction, tabStore } from '../../app/navigation.ts';
@@ -57,9 +57,9 @@ export const HomeScreen = () => {
       </div>
 
       <div className="hero">
-        <span className="caption">Все счета</span>
+        <span className="caption">Доступно</span>
         <div className="amount-xl">
-          <MoneyAmount minor={totalBalance(accounts, transactions)} />
+          <MoneyAmount minor={availableBalance(accounts, transactions)} />
         </div>
       </div>
 

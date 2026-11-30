@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { inviteLink } from '../crypto/link.ts';
 import { entryStore, overlayStore, tabStore } from './navigation.ts';
 import { sessionStore } from '../state/session.ts';
 import { lockStore } from '../state/lock.ts';
@@ -22,6 +23,8 @@ import { NeedsKeyScreen } from '../features/auth/NeedsKeyScreen.tsx';
 import { RecoveryScreen } from '../features/family/RecoveryScreen.tsx';
 import { LockScreen } from '../features/lock/LockScreen.tsx';
 import { UpdateBanner } from '../features/update/UpdateBanner.tsx';
+import { LandingScreen } from '../features/landing/LandingScreen.tsx';
+import { AboutScreen } from '../features/about/AboutScreen.tsx';
 
 const SCREENS = {
   home: HomeScreen,
@@ -41,6 +44,7 @@ export const App = () => {
   const overlay = overlayStore.use();
   const entry = entryStore.use();
   const [notice, setNotice] = useState<Notice | null>(null);
+  const [entered, setEntered] = useState(() => inviteLink().code.length > 0);
 
   useEffect(() => {
     if (!notice) return;
@@ -53,10 +57,20 @@ export const App = () => {
   if (session.status === 'loading' || lock === 'unknown' || recovery === 'unknown') return <div className="empty">Загружаем…</div>;
 
   if (session.status === 'anonymous') {
+    const showLanding = !session.needsBootstrap && !entered;
     return (
       <div className="screen">
         <UpdateBanner />
-        <AuthScreen needsBootstrap={session.needsBootstrap} needsSetupCode={session.needsSetupCode} />
+        {showLanding ? (
+          <LandingScreen onEnter={() => setEntered(true)} />
+        ) : (
+          <AuthScreen
+            needsBootstrap={session.needsBootstrap}
+            needsSetupCode={session.needsSetupCode}
+            initialMode={session.needsBootstrap ? 'bootstrap' : inviteLink().code ? 'join' : 'restore'}
+            onBack={session.needsBootstrap ? undefined : () => setEntered(false)}
+          />
+        )}
       </div>
     );
   }
@@ -110,6 +124,7 @@ export const App = () => {
       {overlay?.kind === 'categories' && <CategoriesScreen />}
       {overlay?.kind === 'invite' && <InviteScreen />}
       {overlay?.kind === 'recovery' && <RecoveryScreen mode="reveal" />}
+      {overlay?.kind === 'about' && <AboutScreen />}
       {overlay?.kind === 'transaction' && <TransactionSheet id={overlay.id} onRemoved={removed} />}
       {entry && <EntrySheet key={entry.id ?? 'new'} seed={entry} onSaved={(text) => setNotice({ text })} />}
       {notice && (
