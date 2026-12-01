@@ -547,6 +547,45 @@ input.money {
   font-variant-numeric: tabular-nums;
 }
 
+input.money.quiet {
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.unit-field {
+  gap: 8px;
+}
+
+.segmented.compact {
+  width: 84px;
+  margin: 0;
+  flex: none;
+  font-size: 13px;
+}
+
+.segmented.compact button {
+  min-height: 36px;
+  padding: 4px 0;
+}
+
+.budget-row {
+  padding: 11px 14px;
+  border-top: 0.5px solid var(--separator);
+}
+
+.budget-row:first-child {
+  border-top: none;
+}
+
+.budget-row .field {
+  padding: 0;
+  border: none;
+}
+
+.budget-row .track {
+  margin-top: 8px;
+}
+
 .form input:-webkit-autofill,
 .form textarea:-webkit-autofill,
 .field input:-webkit-autofill {

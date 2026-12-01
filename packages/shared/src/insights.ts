@@ -3,7 +3,7 @@ import type { MonthKey } from './period.ts';
 import { elapsedDays, formatDay, inPeriod, lastMonths, periodLengthDays } from './period.ts';
 import { formatMoney } from './money.ts';
 import { spentByCategory } from './ledger.ts';
-import type { SavingsSnapshot } from './savings.ts';
+import { measureIsSet, measureTarget, type SavingsSnapshot } from './savings.ts';
 
 export type Insight = {
   id: string;
@@ -44,32 +44,33 @@ const median = (values: number[]): number => {
 
 const ratio = (value: number, base: number): string => (value / base).toFixed(1).replace('.', ',');
 
-const limitPace: Rule = ({ budgets, categories, transactions, month, now }) => {
+const limitPace: Rule = ({ budgets, categories, transactions, savings, month, now }) => {
   const spent = spentByCategory(transactions, month);
   const elapsed = Math.max(1, elapsedDays(month, now));
   const total = periodLengthDays(month);
 
   return budgets
-    .filter((budget) => !budget.deleted && budget.periodMonth === month && budget.amount > 0)
+    .filter((budget) => !budget.deleted && budget.periodMonth === month && (budget.kind ?? 'limit') === 'limit' && measureIsSet(budget))
     .flatMap((budget) => {
+      const ceiling = measureTarget(budget, savings.forecastIncome);
       const used = spent.get(budget.categoryId) ?? 0;
       const perDay = used / elapsed;
       const projected = perDay * total;
-      if (used === 0 || projected <= budget.amount) return [];
+      if (ceiling <= 0 || used === 0 || projected <= ceiling) return [];
 
       const category = categories.find((item) => item.id === budget.categoryId);
-      const exhaustionDay = Math.min(total, Math.ceil(budget.amount / perDay));
+      const exhaustionDay = Math.min(total, Math.ceil(ceiling / perDay));
 
       return [
         {
           id: `limit:${budget.categoryId}`,
           tone: 'warn' as const,
-          title: `${category?.name ?? 'Категория'}: ${formatMoney(used)} из ${formatMoney(budget.amount)}`,
+          title: `${category?.name ?? 'Категория'}: ${formatMoney(used)} из ${formatMoney(ceiling)}`,
           body:
             exhaustionDay <= elapsed
               ? 'Лимит уже исчерпан'
               : `При таком темпе лимит кончится ${formatDay(month, exhaustionDay)}`,
-          weight: PRIORITY.limit + severity(projected, budget.amount),
+          weight: PRIORITY.limit + severity(projected, ceiling),
         },
       ];
     });

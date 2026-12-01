@@ -7,6 +7,7 @@ import {
   monthNameShort,
   roundToRubles,
   savingsSnapshot,
+  withFamilyNorm,
   sharePercent,
   shiftMonth,
   spentByAccount,
@@ -57,13 +58,16 @@ export const AnalyticsScreen = () => {
   const startDay = family?.monthStartDay ?? 1;
   const month = shiftPeriod(now, startDay, offset);
   const previous = shiftMonth(month, -1);
-  const snapshot = savingsSnapshot({
-    entries: transactions,
-    month,
-    now,
-    expectedIncome: family?.expectedIncome ?? 0,
-    norm: family?.savingsNorm ?? 0,
-  });
+  const snapshot = withFamilyNorm(
+    savingsSnapshot({
+      entries: transactions,
+      month,
+      now,
+      expectedIncome: family?.expectedIncome ?? 0,
+      norm: 0,
+    }),
+    family,
+  );
 
   const currentSpend = spentByCategory(transactions, month);
   const previousSpend = spentByCategory(transactions, previous);

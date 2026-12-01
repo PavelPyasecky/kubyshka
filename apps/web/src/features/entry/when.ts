@@ -8,6 +8,11 @@ const startOfDay = (time: number): number => {
 export const dayOffset = (time: number, now = Date.now()): number =>
   Math.round((startOfDay(now) - startOfDay(time)) / 86_400_000);
 
+export const fullDateLabel = (time: number): string => {
+  const date = new Date(time);
+  return `${formatDay(monthKeyOf(date), date.getDate())} ${date.getFullYear()}`;
+};
+
 export const dateLabel = (time: number, now = Date.now()): string => {
   const offset = dayOffset(time, now);
   if (offset === 0) return 'сегодня';

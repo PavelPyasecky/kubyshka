@@ -140,6 +140,7 @@
 }
 
 .meta-more {
+  position: relative;
   width: 44px;
   height: 44px;
   border: none;
@@ -149,6 +150,16 @@
   display: grid;
   place-items: center;
   flex: none;
+}
+
+.meta-dot {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
 }
 
 .meta-more[aria-pressed='true'] {
@@ -173,8 +184,28 @@
   border-radius: 12px;
   background: var(--fill);
   padding: 0 14px;
+  color: var(--label);
+  caret-color: var(--accent);
+  text-align: left;
   -webkit-user-select: text;
   user-select: text;
+}
+
+.date-line {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  border-radius: 12px;
+  background: var(--fill);
+  padding: 0 14px;
+  color: var(--label);
+}
+
+.date-line input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
 }
 
 .pad-inline,

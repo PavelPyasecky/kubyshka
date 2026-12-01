@@ -8,7 +8,15 @@ export const sealContent = (table: SyncTable, entity: object): Record<string, un
 };
 
 const missingDefaults: Partial<Record<SyncTable, Record<string, unknown>>> = {
-  families: { monthStartDay: 1, weeklyPace: false },
+  families: {
+    monthStartDay: 1,
+    weeklyPace: false,
+    savingsNormPercent: 0,
+    savingsNormMode: 'amount',
+    categoryLimits: true,
+    categoryGoals: false,
+  },
+  budgets: { percent: 0, mode: 'amount', kind: 'limit' },
 };
 
 export const openContent = (table: SyncTable, value: unknown): Record<string, unknown> => {

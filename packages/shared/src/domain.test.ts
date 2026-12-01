@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { buildInsights } from './insights.ts';
 import { periodContaining } from './period.ts';
 import { weekPace } from './week.ts';
-import { savingsSnapshot } from './savings.ts';
+import { measureTarget, savingsSnapshot } from './savings.ts';
 import { currencyMark, formatMoney, formatSigned, minorToRaw, parseAmount, sharePercent, toMinor } from './money.ts';
 import {
   accountBalances,
@@ -74,6 +74,16 @@ test('фактический доход побеждает ожидаемый, �
   assert.equal(snapshot.forecastSaved, toMinor(150_000));
 });
 
+test('прогноз остаётся отрицательным, когда траты обгоняют приход', () => {
+  const snapshot = snapshotOf([entry('income', 1_000, 5), entry('expense', 20_000, 10)], 0, 0);
+  assert.ok(snapshot.forecastSaved < 0);
+});
+
+test('норма процентом берётся от прихода и округляется до рублей', () => {
+  assert.equal(measureTarget({ mode: 'percent', amount: 0, percent: 20 }, toMinor(3_776)), toMinor(755));
+  assert.equal(measureTarget({ mode: 'amount', amount: toMinor(500), percent: 20 }, toMinor(3_776)), toMinor(500));
+});
+
 test('прогноз округляется до рублей', () => {
   const snapshot = snapshotOf([entry('expense', 1_240, 10)], 142_000, 40_000);
 
@@ -118,6 +128,9 @@ const budget = (rubles: number): Budget => ({
   categoryId: 'food',
   periodMonth: MONTH,
   amount: toMinor(rubles),
+  percent: 0,
+  mode: 'amount',
+  kind: 'limit',
 });
 
 const insightsFor = (transactions: Transaction[], budgets: Budget[], norm: number, expectedIncome = 142_000) =>

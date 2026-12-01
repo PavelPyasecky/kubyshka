@@ -20,6 +20,7 @@ export type EntrySeed = {
 export type Overlay =
   | { kind: 'savings' }
   | { kind: 'limits' }
+  | { kind: 'goals' }
   | { kind: 'transaction'; id: string }
   | { kind: 'accounts' }
   | { kind: 'categories' }
@@ -37,6 +38,7 @@ export const openEntry = (seed: EntrySeed = {}): void => entryStore.set(seed);
 export const closeEntry = (): void => entryStore.set(null);
 export const openSavings = (): void => overlayStore.set({ kind: 'savings' });
 export const openLimits = (): void => overlayStore.set({ kind: 'limits' });
+export const openGoals = (): void => overlayStore.set({ kind: 'goals' });
 export const openTransaction = (id: string): void => overlayStore.set({ kind: 'transaction', id });
 export const openAccounts = (): void => overlayStore.set({ kind: 'accounts' });
 export const openCategories = (): void => overlayStore.set({ kind: 'categories' });

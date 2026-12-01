@@ -11,6 +11,7 @@ import {
   savingsBalance,
   savingsMovement,
   savingsSnapshot,
+  withFamilyNorm,
   untransferred,
 } from '@kubyshka/shared';
 import type { MonthKey } from '@kubyshka/shared';
@@ -18,6 +19,7 @@ import { useAccounts, useFamily, useTransactions } from '../../data/hooks.ts';
 import { closeOverlay, openEntry } from '../../app/navigation.ts';
 import { EmptyState } from '../../ui/EmptyState.tsx';
 import { MoneyAmount } from '../../ui/CurrencySign.tsx';
+import { NormCaption } from '../../ui/UnitField.tsx';
 
 const columnPercent = (value: number, span: number): number => {
   if (span <= 0 || value === 0) return 0;
@@ -79,13 +81,16 @@ export const SavingsScreen = () => {
   const family = useFamily();
 
   const month = periodKey(new Date(), family?.monthStartDay ?? 1);
-  const snapshot = savingsSnapshot({
-    entries: transactions,
-    month,
-    now: new Date(),
-    expectedIncome: family?.expectedIncome ?? 0,
-    norm: family?.savingsNorm ?? 0,
-  });
+  const snapshot = withFamilyNorm(
+    savingsSnapshot({
+      entries: transactions,
+      month,
+      now: new Date(),
+      expectedIncome: family?.expectedIncome ?? 0,
+      norm: 0,
+    }),
+    family,
+  );
 
   const months = lastMonths(month, 12);
   const history = savedByMonth(transactions, months);
@@ -143,7 +148,7 @@ export const SavingsScreen = () => {
               <div className="row-between">
                 <span className="caption">Отложено в {monthNameIn(month)}</span>
                 <span className="caption">
-                  норма <MoneyAmount minor={snapshot.norm} />
+                  <NormCaption mode={family?.savingsNormMode ?? 'amount'} percent={family?.savingsNormPercent ?? 0} amount={snapshot.norm} />
                 </span>
               </div>
               <div className="amount-l">

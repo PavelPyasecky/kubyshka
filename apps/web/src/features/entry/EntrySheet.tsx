@@ -8,7 +8,7 @@ import { persist } from '../../db/repo.ts';
 import { now } from '../../sync/clock.ts';
 import { session } from '../../state/session.ts';
 import { closeEntry, type EntrySeed } from '../../app/navigation.ts';
-import { atNoon, dateLabel, dayOffset, isoDate, shiftCalendarDay } from './when.ts';
+import { atNoon, dateLabel, dayOffset, fullDateLabel, isoDate, shiftCalendarDay } from './when.ts';
 
 type Flow = Transaction['flow'];
 
@@ -150,8 +150,9 @@ export const EntrySheet = ({ seed, onSaved }: { seed: EntrySeed; onSaved: (messa
               >
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8">
                   <rect x="4" y="5" width="16" height="15" rx="2" />
-                  <path d="M8 3v4M16 3v4M4 10h16" />
+                  <path d="M8 3v4M16 3v4M4 10h16M8 14h8M8 17h5" />
                 </svg>
+                {note.trim().length > 0 && <i className="meta-dot" />}
               </button>
             </div>
           </div>
@@ -170,7 +171,10 @@ export const EntrySheet = ({ seed, onSaved }: { seed: EntrySeed; onSaved: (messa
                 </button>
               </div>
               {dateMode === 'calendar' && (
-                <input type="date" value={isoDate(occurredAt)} onChange={(event) => event.target.value && setOccurredAt(atNoon(event.target.value))} />
+                <label className="date-line">
+                  <span>{fullDateLabel(occurredAt)}</span>
+                  <input type="date" value={isoDate(occurredAt)} onChange={(event) => event.target.value && setOccurredAt(atNoon(event.target.value))} />
+                </label>
               )}
               <input
                 type="text"

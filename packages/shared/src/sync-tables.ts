@@ -28,11 +28,11 @@ export const syncMetaKeys = ['id', 'familyId', 'updatedAt', 'updatedBy', 'delete
 
 /** Поля, которые уезжают в ciphertext. Список сверяется тестом со схемами сущностей. */
 export const contentKeys = {
-  families: ['name', 'savingsNorm', 'expectedIncome', 'monthStartDay', 'weeklyPace'],
+  families: ['name', 'savingsNorm', 'savingsNormPercent', 'savingsNormMode', 'expectedIncome', 'monthStartDay', 'weeklyPace', 'categoryLimits', 'categoryGoals'],
   accounts: ['name', 'kind', 'scope', 'ownerMemberId', 'openingBalance', 'creditLimit', 'icon', 'color', 'sort', 'archived'],
   categories: ['name', 'flow', 'icon', 'color', 'sort', 'archived'],
   transactions: ['flow', 'amount', 'accountId', 'counterAccountId', 'categoryId', 'memberId', 'occurredAt', 'note', 'tags'],
-  budgets: ['categoryId', 'periodMonth', 'amount'],
+  budgets: ['categoryId', 'periodMonth', 'amount', 'percent', 'mode', 'kind'],
 } as const satisfies Record<SyncTable, readonly string[]>;
 
 export type SyncEnvelope = {

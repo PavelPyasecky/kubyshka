@@ -16,14 +16,22 @@ export const syncableShape = {
 export const accountKinds = ['cash', 'debit', 'credit', 'savings'] as const;
 export const accountScopes = ['shared', 'personal'] as const;
 export const flows = ['expense', 'income', 'transfer'] as const;
+export const measureModes = ['amount', 'percent'] as const;
+export const budgetKinds = ['limit', 'goal'] as const;
+export type MeasureMode = (typeof measureModes)[number];
+export type BudgetKind = (typeof budgetKinds)[number];
 
 export const familySchema = z.object({
   ...syncableShape,
   name: z.string().min(1).max(60),
   savingsNorm: money.nonnegative(),
+  savingsNormPercent: z.number().int().min(0).max(100).default(0),
+  savingsNormMode: z.enum(measureModes).default('amount'),
   expectedIncome: money.nonnegative(),
   monthStartDay: z.number().int().min(1).max(28).default(1),
   weeklyPace: z.boolean().default(false),
+  categoryLimits: z.boolean().default(true),
+  categoryGoals: z.boolean().default(false),
 });
 
 export const accountSchema = z.object({
@@ -66,8 +74,11 @@ export const transactionSchema = z.object({
 export const budgetSchema = z.object({
   ...syncableShape,
   categoryId: id,
-  periodMonth: z.string().regex(/^\d{4}-\d{2}$/),
+  periodMonth: z.string().regex(/^\d{4}-\d{2}(-\d{2})?$/),
   amount: money.nonnegative(),
+  percent: z.number().int().min(0).max(100).default(0),
+  mode: z.enum(measureModes).default('amount'),
+  kind: z.enum(budgetKinds).default('limit'),
 });
 
 export type Family = z.infer<typeof familySchema>;

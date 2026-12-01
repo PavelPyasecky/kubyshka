@@ -1,58 +1,78 @@
-import { useState } from 'react';
-import { parseAmount, periodKey, periodTitle, spentByCategory, toMajor } from '@kubyshka/shared';
+import { measureIsSet, measureTarget, periodKey, periodTitle, savingsSnapshot, spentByCategory } from '@kubyshka/shared';
+import type { Budget, BudgetKind, Category } from '@kubyshka/shared';
 import { MoneyAmount } from '../../ui/CurrencySign.tsx';
-import type { Budget, Category } from '@kubyshka/shared';
 import { useBudgets, useCategories, useFamily, useTransactions } from '../../data/hooks.ts';
 import { persist } from '../../db/repo.ts';
 import { closeOverlay, openCategories } from '../../app/navigation.ts';
 import { EmptyState } from '../../ui/EmptyState.tsx';
+import { UnitField } from '../../ui/UnitField.tsx';
+
+const copy = {
+  limit: {
+    title: 'Лимиты',
+    empty: 'Добавьте категорию расхода, и для неё можно задать потолок.',
+    hint: 'Потолок по категории на',
+  },
+  goal: {
+    title: 'Цели',
+    empty: 'Добавьте категорию расхода, и для неё можно задать цель.',
+    hint: 'Цель по категории на',
+  },
+} as const;
 
 type RowProps = {
   category: Category;
   budget: Budget | undefined;
   spent: number;
   month: string;
+  kind: BudgetKind;
+  income: number;
 };
 
-const LimitRow = ({ category, budget, spent, month }: RowProps) => {
-  const [draft, setDraft] = useState(budget ? String(toMajor(budget.amount)) : '');
-
-  const commit = () => {
-    const amount = parseAmount(draft || '0');
-    if (amount === (budget?.amount ?? 0)) return;
-    void persist('budgets', { ...(budget ?? {}), categoryId: category.id, periodMonth: month, amount });
-  };
-
-  const limit = budget?.amount ?? 0;
-  const over = limit > 0 && spent > limit;
+const BudgetRow = ({ category, budget, spent, month, kind, income }: RowProps) => {
+  const mode = budget?.mode ?? 'amount';
+  const amount = budget?.amount ?? 0;
+  const percent = budget?.percent ?? 0;
+  const ceiling = measureTarget({ mode, amount, percent }, income);
+  const active = measureIsSet({ mode, amount, percent });
+  const over = ceiling > 0 && spent > ceiling;
 
   return (
-    <div className="field" style={{ display: 'block' }}>
-      <div className="row-between">
-        <span>
-          {category.icon} {category.name}
-        </span>
-        <input
-          inputMode="numeric"
-          placeholder="без лимита"
-          value={draft}
-          onChange={(event) => setDraft(event.target.value)}
-          onBlur={commit}
-          style={{ maxWidth: 120 }}
-        />
-      </div>
-      {limit > 0 && (
+    <div className="budget-row">
+      <UnitField
+        label={
+          <>
+            {category.icon} {category.name}
+          </>
+        }
+        mode={mode}
+        amount={amount}
+        percent={percent}
+        onCommit={(next) => {
+          void persist('budgets', {
+            ...(budget ?? {}),
+            categoryId: category.id,
+            periodMonth: month,
+            kind,
+            amount: next.amount,
+            percent: next.percent,
+            mode: next.mode,
+          });
+        }}
+      />
+      {active && (
         <>
           <div className="track">
             <b
               style={{
-                width: `${Math.min(100, (spent / limit) * 100)}%`,
+                width: `${ceiling <= 0 ? 0 : Math.min(100, (spent / ceiling) * 100)}%`,
                 background: over ? 'var(--expense)' : 'var(--label-2)',
               }}
             />
           </div>
           <span className="caption">
-            <MoneyAmount minor={spent} /> из <MoneyAmount minor={limit} />
+            <MoneyAmount minor={spent} /> из <MoneyAmount minor={ceiling} />
+            {mode === 'percent' ? ` · ${percent}%` : ''}
           </span>
         </>
       )}
@@ -60,14 +80,22 @@ const LimitRow = ({ category, budget, spent, month }: RowProps) => {
   );
 };
 
-export const LimitsScreen = () => {
+export const LimitsScreen = ({ kind }: { kind: BudgetKind }) => {
   const categories = useCategories().filter((category) => category.flow === 'expense' && !category.archived);
   const budgets = useBudgets();
   const transactions = useTransactions();
-
   const family = useFamily();
+  const text = copy[kind];
+
   const month = periodKey(new Date(), family?.monthStartDay ?? 1);
   const spent = spentByCategory(transactions, month);
+  const income = savingsSnapshot({
+    entries: transactions,
+    month,
+    now: new Date(),
+    expectedIncome: family?.expectedIncome ?? 0,
+    norm: 0,
+  }).forecastIncome;
 
   if (categories.length === 0) {
     return (
@@ -77,14 +105,9 @@ export const LimitsScreen = () => {
             ‹ Ещё
           </button>
           <div className="title-row">
-            <h1>Лимиты</h1>
+            <h1>{text.title}</h1>
           </div>
-          <EmptyState
-            title="Сначала нужна категория"
-            text="Добавьте категорию расхода, и для неё можно задать месячный потолок."
-            action="К категориям"
-            onAction={openCategories}
-          />
+          <EmptyState title="Сначала нужна категория" text={text.empty} action="К категориям" onAction={openCategories} />
         </div>
       </div>
     );
@@ -97,18 +120,22 @@ export const LimitsScreen = () => {
           ‹ Ещё
         </button>
         <div className="title-row">
-          <h1>Лимиты</h1>
+          <h1>{text.title}</h1>
         </div>
-        <p className="caption">Потолок по категории на {periodTitle(month)}. Пустое поле — без ограничения.</p>
+        <p className="caption">
+          {text.hint} {periodTitle(month)}. Пустое поле — без ограничения. Процент считается от прихода.
+        </p>
 
         <div className="card" style={{ padding: 0, marginTop: 14 }}>
           {categories.map((category) => (
-            <LimitRow
+            <BudgetRow
               key={category.id}
               category={category}
-              budget={budgets.find((item) => item.categoryId === category.id && item.periodMonth === month)}
+              budget={budgets.find((item) => item.categoryId === category.id && item.periodMonth === month && (item.kind ?? 'limit') === kind)}
               spent={spent.get(category.id) ?? 0}
               month={month}
+              kind={kind}
+              income={income}
             />
           ))}
         </div>

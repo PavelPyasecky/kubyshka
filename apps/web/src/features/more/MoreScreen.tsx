@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react';
-import { accountBalances, minorToRaw, parseAmount, periodKey } from '@kubyshka/shared';
+import { accountBalances, measureIsSet, minorToRaw, parseAmount, periodKey } from '@kubyshka/shared';
+import type { Family } from '@kubyshka/shared';
 import { MoneyAmount } from '../../ui/CurrencySign.tsx';
 import { useAccounts, useBudgets, useCategories, useFamily, useOutboxCount, useTransactions, useTransactionsLoaded } from '../../data/hooks.ts';
 import { persist } from '../../db/repo.ts';
 import { api } from '../../api/client.ts';
 import { resetLocalData, sync, syncStore } from '../../sync/engine.ts';
 import { syncLine } from '../../sync/caption.ts';
-import { openAbout, openAccounts, openCategories, openFeatures, openInvite, openLimits, openRecovery } from '../../app/navigation.ts';
+import { openAbout, openAccounts, openCategories, openFeatures, openGoals, openInvite, openLimits, openRecovery } from '../../app/navigation.ts';
+import { UnitField } from '../../ui/UnitField.tsx';
 import { sessionStore } from '../../state/session.ts';
 import { plural } from '../../ui/plural.ts';
 import { clearBiometric, enrollBiometric, hasBiometric, platformAuthenticatorAvailable } from '../../state/webauthn.ts';
@@ -23,7 +25,7 @@ const MoneyField = ({ label, value, onChange }: { label: string; value: number; 
     <label className="field">
       <span>{label}</span>
       <input
-        className="money"
+        className="money quiet"
         inputMode="decimal"
         placeholder="0"
         value={draft}
@@ -62,16 +64,34 @@ export const MoreScreen = () => {
     void hasBiometric().then(setBiometric);
   }, []);
 
-  const saveFamily = (patch: Partial<{ savingsNorm: number; expectedIncome: number }>) => {
+  const saveFamily = (patch: Partial<Pick<Family, 'savingsNorm' | 'savingsNormPercent' | 'savingsNormMode' | 'expectedIncome'>>) => {
     if (!family) return;
-    void persist('families', { ...family, ...patch });
+    void persist('families', {
+      ...family,
+      monthStartDay: family.monthStartDay ?? 1,
+      weeklyPace: family.weeklyPace ?? false,
+      savingsNormPercent: family.savingsNormPercent ?? 0,
+      savingsNormMode: family.savingsNormMode ?? 'amount',
+      categoryLimits: family.categoryLimits ?? true,
+      categoryGoals: family.categoryGoals ?? false,
+      ...patch,
+    });
   };
 
   const month = periodKey(new Date(), family?.monthStartDay ?? 1);
   const expenseCategories = categories.filter((category) => category.flow === 'expense' && !category.archived);
-  const limited = budgets.filter(
-    (budget) => budget.periodMonth === month && budget.amount > 0 && expenseCategories.some((category) => category.id === budget.categoryId),
-  ).length;
+  const countOf = (kind: 'limit' | 'goal') =>
+    budgets.filter(
+      (budget) =>
+        budget.periodMonth === month &&
+        (budget.kind ?? 'limit') === kind &&
+        measureIsSet(budget) &&
+        expenseCategories.some((category) => category.id === budget.categoryId),
+    ).length;
+  const limited = countOf('limit');
+  const goals = countOf('goal');
+  const limitsOn = family?.categoryLimits !== false;
+  const goalsOn = family?.categoryGoals === true;
   const balances = accountBalances(accounts, transactions);
   const visibleAccounts = accounts.filter((account) => !account.archived);
   const line = syncLine(syncState.offline, pending, syncState.lastSyncedAt);
@@ -96,24 +116,40 @@ export const MoreScreen = () => {
       </div>
 
       <div className="card" style={{ padding: 0 }}>
-        <MoneyField label="Норма накопления" value={family?.savingsNorm ?? 0} onChange={(savingsNorm) => saveFamily({ savingsNorm })} />
+        <UnitField
+          label="Норма накопления"
+          mode={family?.savingsNormMode ?? 'amount'}
+          amount={family?.savingsNorm ?? 0}
+          percent={family?.savingsNormPercent ?? 0}
+          onCommit={(next) => saveFamily({ savingsNorm: next.amount, savingsNormPercent: next.percent, savingsNormMode: next.mode })}
+        />
         <MoneyField
           label="Ожидаемый доход"
           value={family?.expectedIncome ?? 0}
           onChange={(expectedIncome) => saveFamily({ expectedIncome })}
         />
-        <button type="button" className="field" onClick={openLimits}>
-          <span>Лимиты по категориям</span>
-          <span className="value">
-            {limited} из {expenseCategories.length} ›
-          </span>
-        </button>
+        {limitsOn && (
+          <button type="button" className="field" onClick={openLimits}>
+            <span>Лимиты по категориям</span>
+            <span className="value">
+              {limited} из {expenseCategories.length} ›
+            </span>
+          </button>
+        )}
+        {goalsOn && (
+          <button type="button" className="field" onClick={openGoals}>
+            <span>Цели по категориям</span>
+            <span className="value">
+              {goals} из {expenseCategories.length} ›
+            </span>
+          </button>
+        )}
         <button type="button" className="field" onClick={openCategories}>
           <span>Категории</span>
           <span className="value">›</span>
         </button>
         <button type="button" className="field" onClick={openFeatures}>
-          <span>Фичи</span>
+          <span>Возможности</span>
           <span className="value">›</span>
         </button>
       </div>

@@ -129,7 +129,8 @@ export const App = () => {
       <Screen />
       <TabBar active={tab} />
       {overlay?.kind === 'savings' && <SavingsScreen />}
-      {overlay?.kind === 'limits' && <LimitsScreen />}
+      {overlay?.kind === 'limits' && <LimitsScreen kind="limit" />}
+      {overlay?.kind === 'goals' && <LimitsScreen kind="goal" />}
       {overlay?.kind === 'accounts' && <AccountsScreen />}
       {overlay?.kind === 'categories' && <CategoriesScreen />}
       {overlay?.kind === 'invite' && <InviteScreen purpose={overlay.purpose} />}
