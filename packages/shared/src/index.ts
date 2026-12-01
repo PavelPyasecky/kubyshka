@@ -1,5 +1,6 @@
 export * from './money.ts';
 export * from './period.ts';
+export * from './week.ts';
 export * from './entities.ts';
 export * from './sync-tables.ts';
 export * from './ledger.ts';

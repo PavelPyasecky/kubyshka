@@ -26,6 +26,7 @@ import { UpdateBanner } from '../features/update/UpdateBanner.tsx';
 import { BootScreen } from '../features/boot/BootScreen.tsx';
 import { LandingScreen } from '../features/landing/LandingScreen.tsx';
 import { AboutScreen } from '../features/about/AboutScreen.tsx';
+import { FeaturesScreen } from '../features/features/FeaturesScreen.tsx';
 
 const SCREENS = {
   home: HomeScreen,
@@ -134,6 +135,7 @@ export const App = () => {
       {overlay?.kind === 'invite' && <InviteScreen purpose={overlay.purpose} />}
       {overlay?.kind === 'recovery' && <RecoveryScreen mode="reveal" />}
       {overlay?.kind === 'about' && <AboutScreen />}
+      {overlay?.kind === 'features' && <FeaturesScreen />}
       {overlay?.kind === 'transaction' && <TransactionSheet id={overlay.id} onRemoved={removed} />}
       {entry && <EntrySheet key={entry.id ?? 'new'} seed={entry} onSaved={(text) => setNotice({ text })} />}
       {notice && (

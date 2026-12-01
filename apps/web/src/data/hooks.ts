@@ -13,6 +13,12 @@ export const useCategories = (): Category[] =>
 export const useTransactions = (): Transaction[] =>
   useLiveQuery(async () => alive(await local.transactions.toArray()).sort((a, b) => b.occurredAt - a.occurredAt), [], []);
 
+export const useTransactionsLoaded = (): boolean =>
+  useLiveQuery(async () => {
+    await local.transactions.toArray();
+    return true;
+  }, []) === true;
+
 export const useBudgets = (): Budget[] =>
   useLiveQuery(async () => alive(await local.budgets.toArray()), [], []);
 

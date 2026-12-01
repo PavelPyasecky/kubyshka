@@ -46,11 +46,14 @@ export const LandingScreen = ({ onEnter }: { onEnter: () => void }) => {
           <h1>Кубышка</h1>
           <button
             type="button"
-            className="theme-toggle"
+            className={`theme-switch ${theme}`}
             aria-pressed={theme === 'dark'}
+            aria-label={theme === 'light' ? 'Светлая' : 'Чёрная'}
             onClick={toggleTheme}
           >
-            {theme === 'light' ? 'Светлая' : 'Чёрная'}
+            <span aria-hidden="true">☀</span>
+            <span aria-hidden="true">☾</span>
+            <i />
           </button>
         </div>
 

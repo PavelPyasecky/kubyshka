@@ -1,28 +1,41 @@
 import { useEffect, useState } from 'react';
-import { accountBalances, minorToRaw, monthKeyOf, parseAmount } from '@kubyshka/shared';
+import { accountBalances, minorToRaw, parseAmount, periodKey } from '@kubyshka/shared';
 import { MoneyAmount } from '../../ui/CurrencySign.tsx';
-import { useAccounts, useBudgets, useCategories, useFamily, useOutboxCount, useTransactions } from '../../data/hooks.ts';
+import { useAccounts, useBudgets, useCategories, useFamily, useOutboxCount, useTransactions, useTransactionsLoaded } from '../../data/hooks.ts';
 import { persist } from '../../db/repo.ts';
 import { api } from '../../api/client.ts';
 import { resetLocalData, sync, syncStore } from '../../sync/engine.ts';
 import { syncLine } from '../../sync/caption.ts';
-import { openAbout, openAccounts, openCategories, openInvite, openLimits, openRecovery } from '../../app/navigation.ts';
+import { openAbout, openAccounts, openCategories, openFeatures, openInvite, openLimits, openRecovery } from '../../app/navigation.ts';
 import { sessionStore } from '../../state/session.ts';
 import { plural } from '../../ui/plural.ts';
 import { clearBiometric, enrollBiometric, hasBiometric, platformAuthenticatorAvailable } from '../../state/webauthn.ts';
 
 const MoneyField = ({ label, value, onChange }: { label: string; value: number; onChange: (next: number) => void }) => {
-  const [draft, setDraft] = useState(() => (value === 0 ? '' : minorToRaw(value)));
+  const [draft, setDraft] = useState('');
+  const [dirty, setDirty] = useState(false);
+
+  useEffect(() => {
+    if (!dirty) setDraft(value === 0 ? '' : minorToRaw(value));
+  }, [value, dirty]);
 
   return (
     <label className="field">
       <span>{label}</span>
       <input
-        inputMode="numeric"
+        className="money"
+        inputMode="decimal"
         placeholder="0"
         value={draft}
-        onChange={(event) => setDraft(event.target.value)}
-        onBlur={() => onChange(parseAmount(draft))}
+        onChange={(event) => {
+          setDirty(true);
+          setDraft(event.target.value);
+        }}
+        onBlur={() => {
+          const next = parseAmount(draft || '0');
+          setDirty(false);
+          if (next !== value) onChange(next);
+        }}
       />
     </label>
   );
@@ -37,6 +50,7 @@ export const MoreScreen = () => {
   const budgets = useBudgets();
   const transactions = useTransactions();
   const pending = useOutboxCount();
+  const ledgerLoaded = useTransactionsLoaded();
   const syncState = syncStore.use();
   const state = sessionStore.use();
   const [biometric, setBiometric] = useState(false);
@@ -53,7 +67,7 @@ export const MoreScreen = () => {
     void persist('families', { ...family, ...patch });
   };
 
-  const month = monthKeyOf(new Date());
+  const month = periodKey(new Date(), family?.monthStartDay ?? 1);
   const expenseCategories = categories.filter((category) => category.flow === 'expense' && !category.archived);
   const limited = budgets.filter(
     (budget) => budget.periodMonth === month && budget.amount > 0 && expenseCategories.some((category) => category.id === budget.categoryId),
@@ -98,6 +112,10 @@ export const MoreScreen = () => {
           <span>Категории</span>
           <span className="value">›</span>
         </button>
+        <button type="button" className="field" onClick={openFeatures}>
+          <span>Фичи</span>
+          <span className="value">›</span>
+        </button>
       </div>
 
       <div className="section-head">
@@ -117,7 +135,7 @@ export const MoreScreen = () => {
               <span>{account.kind === 'savings' ? 'накопительный' : 'общий'}</span>
             </div>
             <div className="sum">
-              <MoneyAmount minor={balances.get(account.id) ?? 0} />
+              {ledgerLoaded ? <MoneyAmount minor={balances.get(account.id) ?? 0} /> : <span className="caption">…</span>}
             </div>
           </button>
         ))}

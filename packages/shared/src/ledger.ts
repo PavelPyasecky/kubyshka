@@ -1,7 +1,7 @@
 import type { Money } from './money.ts';
 import type { Account, Transaction } from './entities.ts';
 import type { MonthKey } from './period.ts';
-import { monthKeyOf } from './period.ts';
+import { inPeriod } from './period.ts';
 
 const alive = <T extends { deleted: boolean }>(items: T[]): T[] => items.filter((item) => !item.deleted);
 
@@ -41,8 +41,7 @@ export const savingsBalance = (accounts: Account[], transactions: Transaction[])
     .reduce((sum, account) => sum + (balances.get(account.id) ?? 0), 0);
 };
 
-const inMonth = (transaction: Transaction, month: MonthKey): boolean =>
-  monthKeyOf(new Date(transaction.occurredAt)) === month;
+const inMonth = (transaction: Transaction, month: MonthKey): boolean => inPeriod(transaction.occurredAt, month);
 
 const add = (totals: Map<string, Money>, key: string | null, amount: Money): void => {
   if (!key) return;

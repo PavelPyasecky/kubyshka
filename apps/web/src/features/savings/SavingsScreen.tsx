@@ -3,7 +3,7 @@ import {
   averageSaved,
   fullestSpendingAccount,
   lastMonths,
-  monthKeyOf,
+  periodKey,
   monthName,
   monthNameIn,
   monthNameShort,
@@ -78,7 +78,7 @@ export const SavingsScreen = () => {
   const transactions = useTransactions();
   const family = useFamily();
 
-  const month = monthKeyOf(new Date());
+  const month = periodKey(new Date(), family?.monthStartDay ?? 1);
   const snapshot = savingsSnapshot({
     entries: transactions,
     month,

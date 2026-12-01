@@ -6,7 +6,7 @@ import { session } from '../state/session.ts';
 export const seedLocalFamily = async (): Promise<void> => {
   if ((await local.families.count()) > 0) return;
 
-  await persist('families', { id: session.familyId, name: 'Семья', savingsNorm: 0, expectedIncome: 0 });
+  await persist('families', { id: session.familyId, name: 'Семья', savingsNorm: 0, expectedIncome: 0, monthStartDay: 1, weeklyPace: false });
 
   for (const [index, category] of defaultCategories.entries()) {
     await persist('categories', { ...category, sort: index, archived: false });

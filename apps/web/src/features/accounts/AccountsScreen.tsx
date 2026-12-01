@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { accountBalances, minorToRaw, parseAmount } from '@kubyshka/shared';
 import type { Account } from '@kubyshka/shared';
-import { useAccounts, useTransactions } from '../../data/hooks.ts';
+import { useAccounts, useTransactions, useTransactionsLoaded } from '../../data/hooks.ts';
 import { persist, softDelete } from '../../db/repo.ts';
 import { closeOverlay } from '../../app/navigation.ts';
 import { IconPicker } from '../../ui/IconPicker.tsx';
@@ -20,6 +20,7 @@ const kindLabel = (kind: Account['kind']): string => KINDS.find((item) => item.i
 const AccountList = ({ onCreate, onEdit }: { onCreate: () => void; onEdit: (account: Account) => void }) => {
   const accounts = useAccounts();
   const transactions = useTransactions();
+  const ledgerLoaded = useTransactionsLoaded();
   const balances = accountBalances(accounts, transactions);
   const visible = accounts.filter((account) => !account.archived);
   const archived = accounts.filter((account) => account.archived);
@@ -56,7 +57,7 @@ const AccountList = ({ onCreate, onEdit }: { onCreate: () => void; onEdit: (acco
                   <span>{kindLabel(account.kind)}</span>
                 </div>
                 <div className="sum">
-                  <MoneyAmount minor={balances.get(account.id) ?? 0} />
+                  {ledgerLoaded ? <MoneyAmount minor={balances.get(account.id) ?? 0} /> : <span className="caption">…</span>}
                 </div>
               </button>
             )}
@@ -147,6 +148,7 @@ const AccountEditor = ({ account, onClose }: { account?: Account; onClose: () =>
         <div className="form">
           <input placeholder="Название" value={name} maxLength={40} onChange={(event) => setName(event.target.value)} />
           <input
+            className="money"
             inputMode="decimal"
             placeholder="Начальный остаток"
             value={balance}

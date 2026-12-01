@@ -28,7 +28,7 @@ export const syncMetaKeys = ['id', 'familyId', 'updatedAt', 'updatedBy', 'delete
 
 /** Поля, которые уезжают в ciphertext. Список сверяется тестом со схемами сущностей. */
 export const contentKeys = {
-  families: ['name', 'savingsNorm', 'expectedIncome'],
+  families: ['name', 'savingsNorm', 'expectedIncome', 'monthStartDay', 'weeklyPace'],
   accounts: ['name', 'kind', 'scope', 'ownerMemberId', 'openingBalance', 'creditLimit', 'icon', 'color', 'sort', 'archived'],
   categories: ['name', 'flow', 'icon', 'color', 'sort', 'archived'],
   transactions: ['flow', 'amount', 'accountId', 'counterAccountId', 'categoryId', 'memberId', 'occurredAt', 'note', 'tags'],

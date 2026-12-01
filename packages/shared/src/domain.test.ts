@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { buildInsights } from './insights.ts';
+import { periodContaining } from './period.ts';
+import { weekPace } from './week.ts';
 import { savingsSnapshot } from './savings.ts';
 import { currencyMark, formatMoney, formatSigned, minorToRaw, parseAmount, sharePercent, toMinor } from './money.ts';
 import {
@@ -181,6 +183,47 @@ test('перевод уменьшает счёт списания и увели�
   assert.equal(balances.get('card'), toMinor(7_000));
   assert.equal(balances.get('pot'), toMinor(4_000));
   assert.equal(totalBalance(accounts, [transfer(3_000, 'card', 'pot')]), toMinor(11_000));
+});
+
+test('недельный темп делит остаток на календарные недели впереди', () => {
+  const periodStart = new Date(2026, 2, 2);
+  const periodEnd = new Date(2026, 2, 29, 23, 59, 59, 999);
+  const now = new Date(2026, 2, 4, 12);
+  const pace = weekPace({
+    available: toMinor(650),
+    expenses: [{ amount: toMinor(150), occurredAt: now.getTime() }],
+    now,
+    periodStart,
+    periodEnd,
+  });
+
+  assert.equal(pace.allowance, toMinor(200));
+  assert.equal(pace.spent, toMinor(150));
+  assert.equal(pace.left, toMinor(50));
+  assert.equal(pace.daysLeft, 5);
+});
+
+test('период с 20-го начинается в прошлом месяце, если сегодня раньше', () => {
+  const early = periodContaining(new Date(2026, 2, 15, 12), 20);
+  assert.equal(early.start.getMonth(), 1);
+  assert.equal(early.start.getDate(), 20);
+  assert.equal(early.end.getDate(), 19);
+
+  const late = periodContaining(new Date(2026, 2, 25, 12), 20);
+  assert.equal(late.start.getMonth(), 2);
+  assert.equal(late.start.getDate(), 20);
+});
+
+test('трата до начала периода не входит в текущую календарную неделю', () => {
+  const pace = weekPace({
+    available: toMinor(800),
+    expenses: [{ amount: toMinor(100), occurredAt: new Date(2026, 2, 2, 12).getTime() }],
+    now: new Date(2026, 2, 4, 12),
+    periodStart: new Date(2026, 2, 4),
+    periodEnd: new Date(2026, 3, 3, 23, 59, 59, 999),
+  });
+
+  assert.equal(pace.spent, 0);
 });
 
 test('доступный остаток не включает накопительные счета', () => {

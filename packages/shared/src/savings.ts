@@ -1,6 +1,6 @@
 import type { Money } from './money.ts';
 import type { MonthKey } from './period.ts';
-import { daysInMonth, elapsedDays, monthKeyOf } from './period.ts';
+import { elapsedDays, inPeriod, periodLengthDays } from './period.ts';
 import type { Transaction } from './entities.ts';
 
 export type LedgerEntry = Pick<Transaction, 'flow' | 'amount' | 'occurredAt' | 'deleted'>;
@@ -16,7 +16,7 @@ export type SavingsSnapshot = {
 };
 
 const inMonth = (entry: LedgerEntry, month: MonthKey): boolean =>
-  !entry.deleted && monthKeyOf(new Date(entry.occurredAt)) === month;
+  !entry.deleted && inPeriod(entry.occurredAt, month);
 
 const sumFlow = (entries: LedgerEntry[], month: MonthKey, flow: Transaction['flow']): Money =>
   entries.reduce((total, entry) => (inMonth(entry, month) && entry.flow === flow ? total + entry.amount : total), 0);
@@ -34,7 +34,7 @@ export const savingsSnapshot = (input: {
 
   const elapsed = Math.max(1, elapsedDays(month, now));
   // Прогноз округляется до рублей: копейки в оценке создают ложную точность.
-  const forecastExpense = Math.round((expense / elapsed) * daysInMonth(month) / 100) * 100;
+  const forecastExpense = Math.round((expense / elapsed) * periodLengthDays(month) / 100) * 100;
   const forecastIncome = Math.max(income, expectedIncome);
   const forecastSaved = forecastIncome - forecastExpense;
 

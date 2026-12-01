@@ -1,19 +1,21 @@
 import {
-  buildInsights,
-  daysInMonth,
-  monthKeyOf,
-  monthName,
   availableBalance,
+  buildInsights,
+  elapsedDays,
+  periodBounds,
+  periodKey,
+  periodLengthDays,
+  periodTitle,
   savingsSnapshot,
+  weekPace,
 } from '@kubyshka/shared';
 import { byId, useAccounts, useBudgets, useCategories, useFamily, useTransactions } from '../../data/hooks.ts';
 import { openSavings, openTransaction, tabStore } from '../../app/navigation.ts';
 import { sessionStore } from '../../state/session.ts';
 import { TransactionRow } from '../transactions/TransactionRow.tsx';
 import { InsightList } from '../insights/InsightList.tsx';
+import { WeekBanner } from './WeekBanner.tsx';
 import { MoneyAmount } from '../../ui/CurrencySign.tsx';
-
-const capitalize = (value: string): string => value.charAt(0).toUpperCase() + value.slice(1);
 
 export const HomeScreen = () => {
   const accounts = useAccounts();
@@ -23,8 +25,10 @@ export const HomeScreen = () => {
   const family = useFamily();
   const state = sessionStore.use();
 
-  const month = monthKeyOf(new Date());
   const now = new Date();
+  const startDay = family?.monthStartDay ?? 1;
+  const month = periodKey(now, startDay);
+  const bounds = periodBounds(month);
 
   const snapshot = savingsSnapshot({
     entries: transactions,
@@ -46,7 +50,7 @@ export const HomeScreen = () => {
   return (
     <div className="scroll">
       <div className="title-row">
-        <h1>{capitalize(monthName(month))}</h1>
+        <h1>{periodTitle(month)}</h1>
         <div className="people">
           {members.map((member) => (
             <i key={member.id} style={{ background: member.color }}>
@@ -63,6 +67,20 @@ export const HomeScreen = () => {
         </div>
       </div>
 
+      {family?.weeklyPace && (
+        <WeekBanner
+          pace={weekPace({
+            available: availableBalance(accounts, transactions),
+            expenses: transactions
+              .filter((item) => item.flow === 'expense')
+              .map((item) => ({ amount: item.amount, occurredAt: item.occurredAt })),
+            now,
+            periodStart: bounds.start,
+            periodEnd: bounds.end,
+          })}
+        />
+      )}
+
       <div className="card month">
         <button type="button" onClick={() => tabStore.set('analytics')}>
           <span className="caption">Потрачено</span>
@@ -72,10 +90,10 @@ export const HomeScreen = () => {
           {limit > 0 && (
             <div className="track">
               <b style={{ width: `${Math.min(100, (snapshot.expense / limit) * 100)}%`, background: 'var(--label-2)' }} />
-              <u style={{ left: `${(now.getDate() / daysInMonth(month)) * 100}%` }} />
+              <u style={{ left: `${(elapsedDays(month, now) / periodLengthDays(month)) * 100}%` }} />
             </div>
           )}
-          <span className="caption">{limit > 0 ? <>из <MoneyAmount minor={limit} /></> : `за ${monthName(month)}`}</span>
+          <span className="caption">{limit > 0 ? <>из <MoneyAmount minor={limit} /></> : periodTitle(month)}</span>
         </button>
 
         <button type="button" onClick={openSavings}>

@@ -1,6 +1,6 @@
 import type { Budget, Category, Transaction } from './entities.ts';
 import type { MonthKey } from './period.ts';
-import { daysInMonth, elapsedDays, formatDay, lastMonths, monthKeyOf } from './period.ts';
+import { elapsedDays, formatDay, inPeriod, lastMonths, periodLengthDays } from './period.ts';
 import { formatMoney } from './money.ts';
 import { spentByCategory } from './ledger.ts';
 import type { SavingsSnapshot } from './savings.ts';
@@ -47,7 +47,7 @@ const ratio = (value: number, base: number): string => (value / base).toFixed(1)
 const limitPace: Rule = ({ budgets, categories, transactions, month, now }) => {
   const spent = spentByCategory(transactions, month);
   const elapsed = Math.max(1, elapsedDays(month, now));
-  const total = daysInMonth(month);
+  const total = periodLengthDays(month);
 
   return budgets
     .filter((budget) => !budget.deleted && budget.periodMonth === month && budget.amount > 0)
@@ -122,7 +122,7 @@ const savingsPace: Rule = ({ savings }) => {
 
 const largeExpense: Rule = ({ transactions, categories, month }) => {
   const inMonth = transactions.filter(
-    (item) => !item.deleted && item.flow === 'expense' && monthKeyOf(new Date(item.occurredAt)) === month,
+    (item) => !item.deleted && item.flow === 'expense' && inPeriod(item.occurredAt, month),
   );
   if (inMonth.length === 0) return [];
 

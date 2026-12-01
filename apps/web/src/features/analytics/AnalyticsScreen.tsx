@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import {
   elapsedDays,
-  monthKeyOf,
-  monthName,
+  periodTitle,
+  shiftPeriod,
   monthNameIn,
   monthNameShort,
   roundToRubles,
@@ -51,9 +51,11 @@ export const AnalyticsScreen = () => {
   const state = sessionStore.use();
   const members = state.status === 'ready' ? state.members : [];
   const [offset, setOffset] = useState(0);
+  const [picked, setPicked] = useState<string | null>(null);
 
   const now = new Date();
-  const month = shiftMonth(monthKeyOf(now), offset);
+  const startDay = family?.monthStartDay ?? 1;
+  const month = shiftPeriod(now, startDay, offset);
   const previous = shiftMonth(month, -1);
   const snapshot = savingsSnapshot({
     entries: transactions,
@@ -68,6 +70,16 @@ export const AnalyticsScreen = () => {
   const totals = [...currentSpend.entries()]
     .map(([categoryId, amount]) => ({ category: categories.get(categoryId), amount, previous: previousSpend.get(categoryId) ?? 0 }))
     .sort((a, b) => b.amount - a.amount);
+  const peakShare = totals[0]?.amount ?? 0;
+  const rest = totals.slice(5).reduce((sum, item) => sum + item.amount, 0);
+  const chart = [
+    ...totals.slice(0, 5).map((item) => ({
+      id: item.category?.id ?? 'none',
+      amount: item.amount,
+      color: item.category?.color ?? '#8E8E93',
+    })),
+    ...(rest > 0 ? [{ id: 'rest', amount: rest, color: '#C7C7CC' }] : []),
+  ];
 
   const months = Array.from({ length: 12 }, (_, index) => shiftMonth(month, index - 11));
   const flows = months.map((key) =>
@@ -83,11 +95,11 @@ export const AnalyticsScreen = () => {
   return (
     <div className="scroll">
       <div className="month-nav">
-        <button type="button" onClick={() => setOffset(offset - 1)} aria-label="Предыдущий месяц">
+        <button type="button" onClick={() => { setPicked(null); setOffset(offset - 1); }} aria-label="Предыдущий месяц">
           ‹
         </button>
-        <span>{monthName(month)}</span>
-        <button type="button" onClick={() => setOffset(Math.min(0, offset + 1))} aria-label="Следующий месяц" disabled={offset >= 0}>
+        <span>{periodTitle(month)}</span>
+        <button type="button" onClick={() => { setPicked(null); setOffset(Math.min(0, offset + 1)); }} aria-label="Следующий месяц" disabled={offset >= 0}>
           ›
         </button>
       </div>
@@ -132,20 +144,23 @@ export const AnalyticsScreen = () => {
           ) : (
             <div className="card">
               <div className="donut-wrap">
-                <svg width="190" height="190" viewBox="0 0 42 42" aria-hidden="true">
-                  {totals.map(({ category, amount }) => {
-                    const share = snapshot.expense === 0 ? 0 : (amount / snapshot.expense) * 100;
+                <svg width="190" height="190" viewBox="0 0 42 42">
+                  {chart.map((slice) => {
+                    const share = snapshot.expense === 0 ? 0 : (slice.amount / snapshot.expense) * 100;
                     const circle = (
                       <circle
-                        key={category?.id ?? amount}
+                        key={slice.id}
                         cx="21"
                         cy="21"
                         r={RADIUS}
                         fill="none"
-                        stroke={category?.color ?? '#8E8E93'}
+                        stroke={slice.color}
                         strokeWidth="5.5"
                         strokeDasharray={`${share} ${100 - share}`}
                         strokeDashoffset={dashOffset}
+                        opacity={picked && picked !== slice.id ? 0.35 : 1}
+                        style={{ cursor: 'pointer' }}
+                        onClick={() => setPicked(picked === slice.id ? null : slice.id)}
                       />
                     );
                     dashOffset -= share;
@@ -161,20 +176,27 @@ export const AnalyticsScreen = () => {
               </div>
 
               <div style={{ margin: '0 -14px' }}>
-                {totals.map(({ category, amount, previous: previousAmount }) => (
-                  <div className="cat-row" key={category?.id ?? 'other'}>
-                    <div className="name">
-                      <i style={{ background: category?.color ?? '#8E8E93' }} />
-                      {category?.name ?? 'Без категории'}
+                {totals.map(({ category, amount, previous: previousAmount }) => {
+                  const id = category?.id ?? 'none';
+                  const color = category?.color ?? '#8E8E93';
+                  return (
+                    <div className={picked === id ? 'cat-row picked' : 'cat-row'} key={id}>
+                      <div className="name">
+                        <i style={{ background: color }} />
+                        {category?.name ?? 'Без категории'}
+                      </div>
+                      <div className="share">
+                        <b style={{ width: `${peakShare === 0 ? 0 : (amount / peakShare) * 100}%`, background: color }} />
+                      </div>
+                      <div className="val">
+                        <MoneyAmount minor={amount} />
+                      </div>
+                      <div className="sub">
+                        {sharePercent(amount, snapshot.expense)}%, {deltaNote(amount, previousAmount, monthNameIn(previous))}
+                      </div>
                     </div>
-                    <div className="val">
-                      <MoneyAmount minor={amount} />
-                    </div>
-                    <div className="sub">
-                      {sharePercent(amount, snapshot.expense)}%, {deltaNote(amount, previousAmount, monthNameIn(previous))}
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
           )}
@@ -208,7 +230,7 @@ export const AnalyticsScreen = () => {
                     </div>
                     <div className="txt">
                       <b>{category?.name ?? 'Без категории'}</b>
-                      <span>{transaction.note || monthName(month)}</span>
+                      <span>{transaction.note || periodTitle(month)}</span>
                     </div>
                     <div className="sum">
                       <MoneyAmount minor={-transaction.amount} />

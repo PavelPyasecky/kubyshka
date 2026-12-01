@@ -22,6 +22,8 @@ export const familySchema = z.object({
   name: z.string().min(1).max(60),
   savingsNorm: money.nonnegative(),
   expectedIncome: money.nonnegative(),
+  monthStartDay: z.number().int().min(1).max(28).default(1),
+  weeklyPace: z.boolean().default(false),
 });
 
 export const accountSchema = z.object({

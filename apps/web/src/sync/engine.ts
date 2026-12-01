@@ -82,6 +82,7 @@ const materialize = async (table: SyncTable, row: SyncEnvelope, key: CryptoKey):
 
 const applyIncoming = async (changes: SyncBatch, pendingKeys: Set<string>, key: CryptoKey): Promise<void> => {
   const migrated: { table: SyncTable; id: string }[] = [];
+  const writes: { table: SyncTable; rows: Syncable[] }[] = [];
 
   for (const table of syncTableNames) {
     const rows = changes[table];
@@ -100,7 +101,17 @@ const applyIncoming = async (changes: SyncBatch, pendingKeys: Set<string>, key: 
       if (!row.ciphertext) migrated.push({ table, id: row.id });
     }
 
-    if (accepted.length > 0) await tableOf(table).bulkPut(accepted);
+    if (accepted.length > 0) writes.push({ table, rows: accepted });
+  }
+
+  if (writes.length > 0) {
+    await local.transaction(
+      'rw',
+      writes.map((write) => local[write.table]),
+      async () => {
+        for (const write of writes) await tableOf(write.table).bulkPut(write.rows);
+      },
+    );
   }
 
   if (migrated.length === 0) return;

@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { monthKeyOf, monthName, parseAmount, spentByCategory, toMajor } from '@kubyshka/shared';
+import { parseAmount, periodKey, periodTitle, spentByCategory, toMajor } from '@kubyshka/shared';
 import { MoneyAmount } from '../../ui/CurrencySign.tsx';
 import type { Budget, Category } from '@kubyshka/shared';
-import { useBudgets, useCategories, useTransactions } from '../../data/hooks.ts';
+import { useBudgets, useCategories, useFamily, useTransactions } from '../../data/hooks.ts';
 import { persist } from '../../db/repo.ts';
 import { closeOverlay, openCategories } from '../../app/navigation.ts';
 import { EmptyState } from '../../ui/EmptyState.tsx';
@@ -65,7 +65,8 @@ export const LimitsScreen = () => {
   const budgets = useBudgets();
   const transactions = useTransactions();
 
-  const month = monthKeyOf(new Date());
+  const family = useFamily();
+  const month = periodKey(new Date(), family?.monthStartDay ?? 1);
   const spent = spentByCategory(transactions, month);
 
   if (categories.length === 0) {
@@ -98,7 +99,7 @@ export const LimitsScreen = () => {
         <div className="title-row">
           <h1>Лимиты</h1>
         </div>
-        <p className="caption">Месячный потолок по категории на {monthName(month)}. Пустое поле — без ограничения.</p>
+        <p className="caption">Потолок по категории на {periodTitle(month)}. Пустое поле — без ограничения.</p>
 
         <div className="card" style={{ padding: 0, marginTop: 14 }}>
           {categories.map((category) => (
