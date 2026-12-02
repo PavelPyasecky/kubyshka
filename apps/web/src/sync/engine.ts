@@ -15,6 +15,7 @@ import { local, readMeta, writeMeta } from '../db/local.ts';
 import { readVault } from '../db/vault.ts';
 import { createStore } from '../state/store.ts';
 import { syncClock } from './clock.ts';
+import { openedOffline } from '../state/offline.ts';
 
 const CURSOR_KEY = 'syncCursor';
 const DEBOUNCE_MS = 2000;
@@ -182,6 +183,7 @@ export const sync = async (): Promise<void> => {
   try {
     await runOnce();
     retryAttempt = 0;
+    openedOffline.set(false);
     syncStore.set({ offline: false, lastSyncedAt: Date.now() });
   } catch {
     syncStore.set({ ...syncStore.get(), offline: true });

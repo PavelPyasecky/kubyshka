@@ -16,6 +16,8 @@ import {
 import { byId, useAccounts, useBudgets, useCategories, useFamily, useTransactions } from '../../data/hooks.ts';
 import { openSavings, openTransaction, tabStore } from '../../app/navigation.ts';
 import { sessionStore } from '../../state/session.ts';
+import { openedOffline } from '../../state/offline.ts';
+import { showNotice } from '../../state/notice.ts';
 import { TransactionRow } from '../transactions/TransactionRow.tsx';
 import { InsightList } from '../insights/InsightList.tsx';
 import { WeekBanner } from './WeekBanner.tsx';
@@ -29,6 +31,7 @@ export const HomeScreen = () => {
   const budgets = useBudgets();
   const family = useFamily();
   const state = sessionStore.use();
+  const offline = openedOffline.use();
 
   const now = new Date();
   const startDay = family?.monthStartDay ?? 1;
@@ -79,6 +82,15 @@ export const HomeScreen = () => {
           ))}
         </div>
       </div>
+      {offline && (
+        <button
+          type="button"
+          className="offline-mark"
+          onClick={() => showNotice('Сервер не отвечает. Записи остаются на телефоне и уйдут, когда он ответит.')}
+        >
+          офлайн
+        </button>
+      )}
 
       <div className="hero">
         <span className="caption">Доступно</span>

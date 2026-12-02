@@ -125,12 +125,11 @@
 }
 
 .entry-amount {
-  flex: 1;
+  flex: none;
   display: grid;
   align-content: center;
   text-align: center;
-  padding: 0 16px;
-  min-height: 0;
+  padding: 8px 16px 0;
 }
 
 .entry-amount .value {
@@ -345,4 +344,60 @@
   border: none;
   color: var(--accent);
   font-weight: 600;
+}
+
+.ring {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  color: inherit;
+}
+
+.ring svg {
+  display: block;
+  width: 28px;
+  height: 28px;
+  transform: rotate(-90deg);
+}
+
+.ring circle {
+  fill: none;
+  stroke-width: 2;
+}
+
+.ring-track {
+  stroke: currentColor;
+  opacity: 0.25;
+}
+
+.ring-arc {
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-dasharray: 69.12;
+  stroke-dashoffset: 69.12;
+  animation: ring-lap 1s linear forwards;
+}
+
+.ring b {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes ring-lap {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ring-arc {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
 }

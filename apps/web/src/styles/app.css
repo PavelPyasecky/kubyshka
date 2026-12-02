@@ -36,6 +36,18 @@
   white-space: nowrap;
 }
 
+.offline-mark {
+  display: block;
+  margin: -6px 0 10px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--label-3);
+  font-size: 11px;
+  line-height: 1;
+  text-align: left;
+}
+
 .people {
   display: flex;
 }

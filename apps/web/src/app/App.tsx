@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { inviteLink } from '../crypto/link.ts';
+import { closeNotice, noticeStore } from '../state/notice.ts';
+import { CountdownRing } from '../ui/CountdownRing.tsx';
 import { entryStore, overlayStore, tabStore } from './navigation.ts';
 import { sessionStore } from '../state/session.ts';
 import { lockStore } from '../state/lock.ts';
@@ -35,8 +37,6 @@ const SCREENS = {
   more: MoreScreen,
 };
 
-type Notice = { text: string; undo?: () => void };
-
 export const App = () => {
   const session = sessionStore.use();
   const lock = lockStore.use();
@@ -45,16 +45,16 @@ export const App = () => {
   const tab = tabStore.use();
   const overlay = overlayStore.use();
   const entry = entryStore.use();
-  const [notice, setNotice] = useState<Notice | null>(null);
+  const notice = noticeStore.use();
   const [entered, setEntered] = useState(() => inviteLink().code.length > 0);
 
   useEffect(() => {
-    if (!notice) return;
-    const timer = setTimeout(() => setNotice(null), notice.undo ? 5000 : 2600);
+    if (!notice?.undo) return;
+    const timer = setTimeout(closeNotice, 5000);
     return () => clearTimeout(timer);
   }, [notice]);
 
-  const removed = (text: string, undo: () => void) => setNotice({ text, undo });
+  const removed = (text: string, undo: () => void) => noticeStore.set({ text, undo });
 
   if (session.status === 'loading' || lock === 'unknown' || recovery === 'unknown') {
     return (
@@ -138,24 +138,22 @@ export const App = () => {
       {overlay?.kind === 'about' && <AboutScreen />}
       {overlay?.kind === 'features' && <FeaturesScreen />}
       {overlay?.kind === 'transaction' && <TransactionSheet id={overlay.id} onRemoved={removed} />}
-      {entry && <EntrySheet key={entry.id ?? 'new'} seed={entry} onSaved={(text) => setNotice({ text })} />}
+      {entry && <EntrySheet key={entry.id ?? 'new'} seed={entry} onSaved={(text) => noticeStore.set({ text })} />}
       {notice && (
-        <div className="toast">
+        <div className="toast" onClick={notice.undo ? undefined : closeNotice} role="status">
           <span>{notice.text}</span>
           {notice.undo ? (
             <button
               type="button"
               onClick={() => {
                 notice.undo?.();
-                setNotice(null);
+                closeNotice();
               }}
             >
               Отменить
             </button>
           ) : (
-            <button type="button" onClick={() => setNotice(null)}>
-              Закрыть
-            </button>
+            <CountdownRing key={notice.text} onDone={closeNotice} />
           )}
         </div>
       )}

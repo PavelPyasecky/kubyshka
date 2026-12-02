@@ -1,7 +1,9 @@
 import { ApiError, api } from '../api/client.ts';
 import { clearInviteLink, type InvitePurpose } from '../crypto/link.ts';
 import { seedLocalFamily } from '../db/seed.ts';
+import { readMeta, writeMeta } from '../db/local.ts';
 import { clearVault, readVault, saveVault } from '../db/vault.ts';
+import { openedOffline } from './offline.ts';
 import { requeueAll, startSync } from '../sync/engine.ts';
 import { canonicalRecoveryKey, createFamilyVault, RecoveryKeyError, unwrapFamilyKey } from '@kubyshka/shared';
 import { evaluateOnboarding, skipOnboarding } from './onboarding.ts';
@@ -93,7 +95,26 @@ const ensureVault = async (): Promise<'ready' | 'needs-key'> => {
   return 'needs-key';
 };
 
+const SESSION_KEY = 'session';
+
+const rememberSession = (me: Me): Promise<void> => writeMeta(SESSION_KEY, me);
+
+const resumeOffline = async (): Promise<boolean> => {
+  const saved = await readMeta<Me | null>(SESSION_KEY, null);
+  if (!saved || !(await readVault())) return false;
+  session.memberId = saved.memberId;
+  session.familyId = saved.familyId;
+  sessionStore.set({ status: 'ready', ...saved });
+  openedOffline.set(true);
+  void navigator.storage?.persist?.();
+  startSync();
+  return true;
+};
+
+const unreachable = (error: unknown): boolean => !(error instanceof ApiError) || error.status >= 500;
+
 const adopt = async (me: Me): Promise<void> => {
+  await rememberSession(me);
   session.memberId = me.memberId;
   session.familyId = me.familyId;
   if ((await ensureVault()) === 'needs-key') {
@@ -108,7 +129,9 @@ const adopt = async (me: Me): Promise<void> => {
 export const refreshSession = async (): Promise<void> => {
   try {
     await adopt(await api<Me>('/auth/me'));
+    openedOffline.set(false);
   } catch (error) {
+    if (unreachable(error) && (await resumeOffline())) return;
     if (!(error instanceof ApiError) || error.status !== 401) throw error;
     const state = await api<{ needsBootstrap: boolean; needsSetupCode: boolean }>('/auth/state');
     sessionStore.set({ status: 'anonymous', ...state });

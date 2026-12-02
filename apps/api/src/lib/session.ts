@@ -6,7 +6,15 @@ import { env } from '../env.ts';
 import { hashToken, newId, newToken } from './crypto.ts';
 
 export const COOKIE_NAME = 'kb_device';
-const YEAR_SECONDS = 365 * 24 * 60 * 60;
+const DECADE_SECONDS = 10 * 365 * 24 * 60 * 60;
+
+const cookieOptions = {
+  path: '/',
+  httpOnly: true,
+  secure: env.COOKIE_SECURE,
+  sameSite: 'lax' as const,
+  maxAge: DECADE_SECONDS,
+};
 
 export type Session = { deviceId: string; memberId: string; familyId: string };
 
@@ -20,13 +28,12 @@ export const issueDevice = async (reply: FastifyReply, memberId: string, label: 
   const token = newToken();
   await db.insert(devices).values({ id: newId(), memberId, label, tokenHash: hashToken(token) });
 
-  reply.setCookie(COOKIE_NAME, token, {
-    path: '/',
-    httpOnly: true,
-    secure: env.COOKIE_SECURE,
-    sameSite: 'lax',
-    maxAge: YEAR_SECONDS,
-  });
+  reply.setCookie(COOKIE_NAME, token, cookieOptions);
+};
+
+export const refreshDeviceCookie = (request: FastifyRequest, reply: FastifyReply): void => {
+  const token = request.cookies[COOKIE_NAME];
+  if (token) reply.setCookie(COOKIE_NAME, token, cookieOptions);
 };
 
 export const readSession = async (request: FastifyRequest): Promise<Session | undefined> => {
@@ -50,6 +57,7 @@ export const requireSession = async (request: FastifyRequest, reply: FastifyRepl
     return;
   }
   request.session = session;
+  refreshDeviceCookie(request, reply);
 };
 
 export const clearSession = async (request: FastifyRequest, reply: FastifyReply): Promise<void> => {
