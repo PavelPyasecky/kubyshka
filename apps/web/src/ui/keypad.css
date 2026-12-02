@@ -21,7 +21,10 @@
 
 .sheet {
   position: fixed;
-  inset: 44px 0 0;
+  top: calc(var(--safe-top) + 72px);
+  right: 0;
+  bottom: 0;
+  left: 0;
   background: var(--surface);
   border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
   display: flex;
@@ -148,22 +151,24 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 8px;
-  margin-top: 10px;
+  gap: 10px;
+  margin-top: 12px;
   min-width: 0;
   max-width: 100%;
 }
 
 .entry-amount .meta {
   display: block;
+  flex: 0 1 auto;
   min-width: 0;
-  max-width: calc(100% - 52px);
+  max-width: calc(100% - 54px);
   min-height: 44px;
-  padding: 12px;
+  padding: 0 14px;
   border-radius: 999px;
   border: none;
   background: var(--fill);
   font-size: 14px;
+  line-height: 44px;
   color: var(--label-2);
   overflow: hidden;
   text-overflow: ellipsis;
