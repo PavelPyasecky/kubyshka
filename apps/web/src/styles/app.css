@@ -10,7 +10,9 @@
 
 .scroll {
   flex: 1;
+  min-width: 0;
   min-height: 0;
+  overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
@@ -25,9 +27,13 @@
 }
 
 .title-row h1 {
+  min-width: 0;
   font-size: 32px;
   font-weight: 700;
   letter-spacing: -0.03em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .people {
@@ -56,6 +62,7 @@
 }
 
 .card {
+  min-width: 0;
   background: var(--surface);
   border-radius: var(--radius-card);
   padding: 16px;
@@ -204,19 +211,28 @@
   min-width: 0;
 }
 
-.op .txt b {
+.op .txt b,
+.op-main .txt b {
   font-size: 16px;
   font-weight: 500;
   letter-spacing: -0.01em;
   display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .op .txt span {
+  display: block;
   font-size: 13px;
   color: var(--label-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .op .sum {
+  flex: none;
   font-size: 16px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
@@ -456,23 +472,29 @@
 }
 
 .cat-row .name {
-  display: flex;
-  align-items: center;
-  gap: 9px;
+  display: block;
+  min-width: 0;
   font-size: 16px;
   font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .cat-row .name i {
+  display: inline-block;
   width: 9px;
   height: 9px;
+  margin-right: 9px;
   border-radius: 50%;
+  vertical-align: middle;
 }
 
 .cat-row .val {
   font-size: 16px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .cat-row .sub {
@@ -553,7 +575,21 @@ input.money.quiet {
 }
 
 .unit-field {
+  min-width: 0;
   gap: 8px;
+}
+
+.unit-field > span {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.unit-field input.money {
+  flex: 0 1 4.5rem;
+  width: 4.5rem;
 }
 
 .segmented.compact {
@@ -563,14 +599,25 @@ input.money.quiet {
   font-size: 13px;
 }
 
+.segmented.compact .currency-sign {
+  display: block;
+  width: 13px;
+  height: 15px;
+  margin: 0 auto;
+}
+
 .segmented.compact button {
+  display: grid;
+  place-items: center;
   min-height: 36px;
   padding: 4px 0;
 }
 
 .budget-row {
+  min-width: 0;
   padding: 11px 14px;
   border-top: 0.5px solid var(--separator);
+  overflow: hidden;
 }
 
 .budget-row:first-child {
@@ -732,6 +779,9 @@ input.money.quiet {
   font-weight: 600;
   letter-spacing: -0.01em;
   padding-right: 28px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .insight p {
@@ -783,9 +833,20 @@ button.field {
   font: inherit;
 }
 
+.field > span:not(.value) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .field .value {
+  min-width: 0;
   color: var(--label-2);
   font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .lead {
@@ -821,7 +882,11 @@ button.field {
 
 .detail-amount .what {
   margin-top: 4px;
+  padding: 0 8px;
   color: var(--label-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .actions {
@@ -1099,6 +1164,11 @@ button.field {
   border: none;
   text-align: left;
   padding: 0;
+}
+
+.op-main .txt {
+  flex: 1;
+  min-width: 0;
 }
 
 .pill:disabled,

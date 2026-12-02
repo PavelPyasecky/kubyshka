@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { buildSuggestionIndex, currencyMark, minorToRaw, offeredCategories, parseAmount, suggestCategories } from '@kubyshka/shared';
 import { CurrencySign } from '../../ui/CurrencySign.tsx';
 import type { Transaction } from '@kubyshka/shared';
@@ -29,6 +29,9 @@ export const EntrySheet = ({ seed, onSaved }: { seed: EntrySeed; onSaved: (messa
   const [note, setNote] = useState(seed.note ?? '');
   const [picking, setPicking] = useState<'none' | 'account' | 'category'>('none');
   const [extras, setExtras] = useState(false);
+  const sheetRef = useRef<HTMLDivElement>(null);
+  const dragStart = useRef(0);
+  const dragging = useRef(false);
   const [calendar, setCalendar] = useState(seed.occurredAt !== undefined && dayOffset(seed.occurredAt) > 1);
 
   const amount = parseAmount(raw || '0');
@@ -96,11 +99,52 @@ export const EntrySheet = ({ seed, onSaved }: { seed: EntrySeed; onSaved: (messa
 
   const picker = picking === 'account' ? usable : categories.filter((category) => category.flow === flow && !category.archived);
 
+  const onHandleDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (event.button !== 0) return;
+    dragging.current = true;
+    dragStart.current = event.clientY;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    const sheet = sheetRef.current;
+    if (!sheet) return;
+    sheet.classList.add('is-dragging');
+    sheet.style.transition = 'none';
+  };
+
+  const onHandleMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    const sheet = sheetRef.current;
+    if (!dragging.current || !sheet) return;
+    const offset = Math.max(0, event.clientY - dragStart.current);
+    sheet.style.transform = `translateY(${offset}px)`;
+  };
+
+  const onHandleUp = (event: React.PointerEvent<HTMLDivElement>) => {
+    const sheet = sheetRef.current;
+    if (!dragging.current || !sheet) return;
+    dragging.current = false;
+    const offset = Math.max(0, event.clientY - dragStart.current);
+    sheet.style.transition = 'transform 0.2s ease';
+    if (offset > 72) {
+      sheet.style.transform = 'translateY(100%)';
+      window.setTimeout(closeEntry, 180);
+      return;
+    }
+    sheet.style.transform = '';
+    sheet.classList.remove('is-dragging');
+  };
+
   return (
     <>
       <div className="backdrop raised" onClick={closeEntry} />
-      <div className="sheet raised" role="dialog" aria-label={seed.id ? 'Изменить операцию' : 'Новая операция'}>
-        <div className="grabber" />
+      <div ref={sheetRef} className="sheet raised" role="dialog" aria-label={seed.id ? 'Изменить операцию' : 'Новая операция'}>
+        <div
+          className="sheet-handle"
+          onPointerDown={onHandleDown}
+          onPointerMove={onHandleMove}
+          onPointerUp={onHandleUp}
+          onPointerCancel={onHandleUp}
+        >
+          <div className="grabber" />
+        </div>
 
         <div className="segmented">
           {(Object.keys(FLOW_LABELS) as Flow[]).map((option) => (

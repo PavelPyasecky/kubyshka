@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { minorToRaw, parseAmount } from '@kubyshka/shared';
 import type { MeasureMode } from '@kubyshka/shared';
-import { MoneyAmount } from './CurrencySign.tsx';
+import { CurrencySign, MoneyAmount } from './CurrencySign.tsx';
 
 const parsePercent = (input: string): number => {
   const digits = input.replace(/\D/g, '');
@@ -71,8 +71,14 @@ export const UnitField = ({
         }}
       />
       <div className="segmented compact">
-        <button type="button" aria-pressed={mode === 'amount'} onPointerDown={(event) => event.preventDefault()} onClick={() => switchMode('amount')}>
-          Б
+        <button
+          type="button"
+          aria-label="Белорусский рубль"
+          aria-pressed={mode === 'amount'}
+          onPointerDown={(event) => event.preventDefault()}
+          onClick={() => switchMode('amount')}
+        >
+          <CurrencySign />
         </button>
         <button type="button" aria-pressed={mode === 'percent'} onPointerDown={(event) => event.preventDefault()} onClick={() => switchMode('percent')}>
           %
