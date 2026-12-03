@@ -135,7 +135,12 @@ export const EntrySheet = ({ seed, onSaved }: { seed: EntrySeed; onSaved: (messa
   return (
     <>
       <div className="backdrop raised" onClick={closeEntry} />
-      <div ref={sheetRef} className="sheet raised" role="dialog" aria-label={seed.id ? 'Изменить операцию' : 'Новая операция'}>
+      <div
+        ref={sheetRef}
+        className={extras && dateMode === 'calendar' ? 'sheet raised' : 'sheet raised fits'}
+        role="dialog"
+        aria-label={seed.id ? 'Изменить операцию' : 'Новая операция'}
+      >
         <div
           className="sheet-handle"
           onPointerDown={onHandleDown}
@@ -162,7 +167,7 @@ export const EntrySheet = ({ seed, onSaved }: { seed: EntrySeed; onSaved: (messa
           ))}
         </div>
 
-        <div className="sheet-body">
+        <div className={extras && dateMode === 'calendar' ? 'sheet-body can-scroll' : 'sheet-body'}>
           <div className="entry-amount">
             <div className="value">
               {formatRaw(raw)}

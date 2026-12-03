@@ -58,10 +58,53 @@
   flex: 1;
   min-width: 0;
   min-height: 0;
-  overflow-x: hidden;
-  overflow-y: auto;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
+}
+
+.sheet-body.can-scroll {
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.sheet.fits .sheet-handle {
+  padding: 6px 0;
+}
+
+.sheet.fits .entry-amount {
+  padding: 2px 16px 0;
+}
+
+.sheet.fits .entry-amount .value {
+  font-size: 48px;
+  line-height: 1;
+}
+
+.sheet.fits .entry-tools {
+  margin-top: 8px;
+}
+
+.sheet.fits .extras {
+  margin-top: 12px;
+  gap: 10px;
+  padding-bottom: 4px;
+}
+
+.sheet.fits .chips {
+  padding-top: 10px;
+  padding-bottom: 6px;
+}
+
+.sheet.fits .keypad {
+  gap: 8px 12px;
+  padding-top: 6px;
+  padding-bottom: calc(var(--safe-bottom) + 10px);
+}
+
+.sheet.fits .keypad button {
+  height: 46px;
 }
 
 @keyframes rise {

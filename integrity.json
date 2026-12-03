@@ -3,20 +3,20 @@
   "algo": "sha256",
   "files": {
     "apple-touch-icon.png": "7c1fca30e61e1632b83f71e5c4ffa4f57586f666764717dc7c8226024a2c95fe",
-    "assets/index-Cs6I5IYI.js": "7c6b372e657f1e7534bc6f5f6052f1ce0901eac05f2d9d9e46e553516b1f9945",
-    "assets/index-CuGOwamy.css": "29aa7125e6d98206f791eb9754338c8ebb0ab19973ef01c3ccce95b0f2958398",
+    "assets/index-Bxa3Pr4j.css": "aa4a04f5261d5e530e7f397478526ce0f081b753c3add21518566c3c6d02356c",
+    "assets/index-ISN4IHKa.js": "12297e84c007f3ce667e22a7638f74aa8f8fc9fe76d32ad73026d07e5d332bb3",
     "assets/workbox-window.prod.es5-BBnX5xw4.js": "cadd21be4a88598a4dec91a26a025df0a5790ff6baec54a884e401c3f5c95557",
     "favicon-16.png": "784c7d9ad8148fd0b939d123bdb7ad759ab88f6ad6c60448c1aa5652b3287680",
     "favicon-32.png": "4bd3f4cd888e5e271bb4c5b57863fcffdc370bc6a404c5e15aeeb3ddfe143b91",
     "icon-192.png": "365546066b65a91501105d39a410c93ba6909565713c5d6d926dbbb0fc766955",
     "icon-512.png": "c347661df85915d53852dfa7e29c12919ecdb55bca8fbc7fc9b3d343d0ae2452",
-    "index.html": "264d9509029353cc9e2678c7a9a837666608494691de773a8fd9c5e5b0ad71bd",
+    "index.html": "91ea056fd90208fa2e12e89a174ea2eb83469e6a063ccb4a55c93f284babd290",
     "landing/home.png": "35b3491c077fcceda35df5c45a3bcb897608671bea4e47828dbf95fb1a750577",
     "landing/invite.png": "1fedef3214f6a274dc0579246cc0fd78bd3391f3d9b08f8ac920c802de7befe4",
     "landing/limits.png": "5fa6cd37c26d958172563a974ab02df34970a74bc27b71b06c97b4072efa9db2",
     "landing/operation.png": "870df93278bbf6ac38b7608237e07370870af7404566ab86a8851f804099cb99",
     "manifest.webmanifest": "d10c1e46b05e5d76e6e752f55ddd3a681bf2e1d22011b7e5d6148b7dc8c01ad4",
-    "sw.js": "3b2570d5e2e9e96de4f5fb75073d7844fa113f2cf605a326584a8e2003582dc3",
+    "sw.js": "830c4ef79d1e4d5790df3995f83a8767caeeba0e6a63849d457a1b645e004250",
     "workbox-9c191d2f.js": "04b086f1b2f4215ee4b659a7bc9c76162894abdb43fa876247bc7c0bd6fd1c37"
   }
 }
