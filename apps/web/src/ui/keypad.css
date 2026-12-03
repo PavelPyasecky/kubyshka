@@ -69,42 +69,32 @@
   overscroll-behavior: contain;
 }
 
-.sheet.fits .sheet-handle {
-  padding: 6px 0;
+.sheet.fits .sheet-body {
+  justify-content: space-evenly;
 }
 
 .sheet.fits .entry-amount {
-  padding: 2px 16px 0;
+  padding: 0 16px;
 }
 
 .sheet.fits .entry-amount .value {
-  font-size: 48px;
+  font-size: 52px;
   line-height: 1;
 }
 
 .sheet.fits .entry-tools {
-  margin-top: 8px;
+  margin-top: 18px;
 }
 
 .sheet.fits .extras {
-  margin-top: 12px;
-  gap: 10px;
-  padding-bottom: 4px;
+  margin-top: 0;
+  gap: 12px;
+  padding-bottom: 0;
 }
 
 .sheet.fits .chips {
-  padding-top: 10px;
-  padding-bottom: 6px;
-}
-
-.sheet.fits .keypad {
-  gap: 8px 12px;
-  padding-top: 6px;
-  padding-bottom: calc(var(--safe-bottom) + 10px);
-}
-
-.sheet.fits .keypad button {
-  height: 46px;
+  padding-top: 0;
+  padding-bottom: 0;
 }
 
 @keyframes rise {
